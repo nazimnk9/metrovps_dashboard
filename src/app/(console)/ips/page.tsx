@@ -34,7 +34,7 @@ export default async function Page() {
               <summary className="list-none font-mono text-xs font-semibold text-accent sm:text-sm">
                 {ip.ptr} <span className="ml-1 inline-block rounded-md bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold transition group-open:bg-accent group-open:text-white">Edit</span>
               </summary>
-              <div className="mt-2 min-w-52 text-left"><ActionForm action={setPtr} hidden={{ address: ip.address }} submit="Save PTR" small fields={[{ name: "ptr", value: ip.ptr, wide: true }]} /></div>
+              <div className="mt-2 min-w-52 text-left"><ActionForm action={setPtr} hidden={{ address: ip.address }} submit="Save PTR" small fields={[{ name: "ptr", label: "Reverse DNS (PTR)", value: ip.ptr, wide: true }]} /></div>
             </details>,
             <span key="v" className="flex flex-wrap gap-2">
               <a className={link} target="_blank" rel="noreferrer" href={`https://mxtoolbox.com/SuperTool.aspx?action=ptr%3a${ip.address}`}>MxToolbox</a>

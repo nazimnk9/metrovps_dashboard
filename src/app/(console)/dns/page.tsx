@@ -29,7 +29,7 @@ export default async function Page() {
         </div>
         <div className="rounded-lg border border-line bg-raise p-4">
           <p className="mb-2 text-sm font-medium">Add a domain</p>
-          <ActionForm action={addZone} submit="Add Domain" reset fields={[{ name: "domain", placeholder: "example.com", wide: true }]} />
+          <ActionForm action={addZone} submit="Add Domain" reset fields={[{ name: "domain", label: "Domain", placeholder: "example.com", wide: true }]} />
         </div>
       </Card>
 

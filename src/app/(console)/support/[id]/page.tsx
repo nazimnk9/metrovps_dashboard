@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { button, Card, cx, PageHeader, Status } from "@/components/ui";
@@ -7,6 +8,15 @@ import { closeTicket, replyTicket } from "@/features/support/actions";
 import { dateTime } from "@/lib/catalog";
 import { backend } from "@/server/backend";
 import { requireUser } from "@/server/dal";
+import { readSession } from "@/server/session";
+
+export async function generateMetadata({ params }: PageProps<"/support/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const userId = await readSession();
+  const user = userId ? await backend().getUser(userId) : null;
+  const ticket = user ? (await backend().getAccount(user.id)).tickets.find((t) => t.id === id) : undefined;
+  return { title: ticket ? `${ticket.id} · ${ticket.subject}` : "Ticket" };
+}
 
 export default async function Page({ params }: PageProps<"/support/[id]">) {
   const user = await requireUser();

@@ -37,9 +37,10 @@
   --color-ink: var(--ink); --color-ink-fg: var(--ink-fg);
   --color-sky: var(--accent); --color-brand: var(--accent); --color-brand-sky: var(--accent); --color-signal: var(--ok);
   --shadow-soft: var(--shadow); --shadow-lift: var(--lift);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The Bengali face is the fallback that draws the ৳ sign inside plain text. */
+  --font-sans: var(--font-body), var(--font-bn), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body), var(--font-bn), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), var(--font-bn), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-taka: var(--font-bn), ui-sans-serif, system-ui, sans-serif;
   --animate-rise: rise .28s ease-out backwards;
   --animate-pop: pop .2s ease-out backwards;
@@ -152,6 +153,24 @@
 
 @utility hud {
   font-family: var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+}
+
+@page { margin: 14mm; }
+
+/* Printed invoices always use the light palette, whatever theme the screen is in. */
+@media print {
+  html, html.dark {
+    color-scheme: light;
+    --bg: #ffffff; --panel: #ffffff; --raise: #f6f7f9;
+    --line: #d9dee6; --line-strong: #b8c0cc;
+    --fg: #0f172a; --mut: #4b5565;
+    --accent: #0b5cd5; --accent-fg: #ffffff;
+    --ok: #157a55; --warn: #93600a; --bad: #c23030;
+    --ink: #0f172a; --ink-fg: #ffffff;
+    --shadow: none; --lift: none;
+  }
+  .no-print { display: none !important; }
+  body { background: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {

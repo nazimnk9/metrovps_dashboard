@@ -49,9 +49,11 @@ export default async function Page() {
     ...data.services.filter((s) => s.status === "stopped").map((s): ActionItem => ({ text: `${s.hostname} is stopped`, cta: "Open", href: `/servers/${s.id}` as Route, icon: ICONS.bolt, tone: "text-warn" })),
   ];
 
+  const uncovered = data.services.filter((s) => s.snapshots.length === 0).length;
   const health = [
     { label: "Email address", note: "Verified", good: true, href: "/settings" as const },
     { label: "Two-factor authentication", note: data.twoFactor.enabled ? "Enabled" : "Set up", good: data.twoFactor.enabled, href: "/security/2fa" as const },
+    { label: "Server backups", note: uncovered ? `${uncovered} without a snapshot` : "All covered", good: uncovered === 0, href: "/servers" as const },
     { label: "Verification documents", note: "Submitted", good: true, href: "/domains" as const },
   ];
 

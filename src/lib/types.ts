@@ -5,11 +5,15 @@ export type Cycle = "hourly" | "monthly" | "yearly";
 export type TicketStatus = "pending" | "answered" | "customer reply" | "in progress" | "on hold" | "closed";
 
 export interface User { id: string; name: string; email: string }
+export interface Snapshot { id: string; label: string; createdAt: string; sizeMb: number; trigger: "manual" | "auto" }
 export interface Service {
   id: string; hostname: string; ip: string; region: Region; plan: string; processor: Processor; os: string;
   cycle: Cycle; price: number; nextDue: string; status: "running" | "stopped";
   cpu: number[]; ramUsed: number; diskUsed: number;
+  snapshots: Snapshot[]; autoBackup: boolean;
 }
+export type ActivityKind = "server" | "billing" | "domain" | "dns" | "security" | "support" | "account";
+export interface ActivityEntry { id: string; at: string; kind: ActivityKind; action: string; detail: string; href?: string }
 export interface Invoice {
   id: string; service: string; date: string; due: string; amount: number;
   status: "paid" | "unpaid" | "cancelled"; b2b?: boolean;
@@ -32,6 +36,7 @@ export interface Account {
   balance: number; b2bBalance: number; autoApplyCredit: boolean;
   services: Service[]; invoices: Invoice[]; tickets: Ticket[]; ledger: LedgerEntry[];
   domains: Domain[]; zones: Zone[]; ips: IpAddress[]; sshKeys: SshKey[]; passkeys: Passkey[];
+  activity: ActivityEntry[];
   api: { active: boolean; key: string; created: string; lastUsed: string; whitelist: string[] };
   twoFactor: { enabled: boolean; secret: string };
 }

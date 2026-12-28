@@ -47,7 +47,7 @@ export default async function Page() {
               </li>
             ))}
           </ul>
-          <ActionForm action={addIp} submit="Add IP" reset fields={[{ name: "ip", placeholder: "IPv4/IPv6 address", hint: "Leave the whitelist empty to allow all IPs.", wide: true }]} />
+          <ActionForm action={addIp} submit="Add IP" reset fields={[{ name: "ip", label: "IP address", placeholder: "IPv4/IPv6 address", hint: "Leave the whitelist empty to allow all IPs.", wide: true }]} />
         </Card>
       </div>
       <Card className="mt-4">

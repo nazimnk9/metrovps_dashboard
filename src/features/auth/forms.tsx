@@ -71,7 +71,10 @@ export function LoginForm({ demoAvailable }: { demoAvailable?: boolean }) {
   const [demoState, demoAction] = useActionState(demoLogin, {});
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
+  // Controlled so React's form reset after the first action does not clear them before the 2FA step.
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const capsLock = (e: React.KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState?.("CapsLock") ?? false);
 
   return (
@@ -80,19 +83,20 @@ export function LoginForm({ demoAvailable }: { demoAvailable?: boolean }) {
         <Field label="Email address" name="email" type="email" autoComplete="username" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} errors={state.errors?.email} />
         <div>
           <Field label="Password" name="password" type={show ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" errors={state.errors?.password}
-            trailing={<Reveal show={show} onToggle={() => setShow(!show)} />} onKeyDown={capsLock} onKeyUp={capsLock} />
+            value={password} onChange={(e) => setPassword(e.target.value)} trailing={<Reveal show={show} onToggle={() => setShow(!show)} />} onKeyDown={capsLock} onKeyUp={capsLock} />
           {caps && <p className="mt-1.5 text-xs font-semibold text-warn">Caps Lock is on.</p>}
         </div>
         {state.needCode && (
           <div className="animate-pop rounded-2xl border border-accent/25 bg-accent/5 p-4">
-            <p className="mb-3 flex items-center gap-2 text-sm font-bold text-accent"><Icon d={ICONS.shieldCheck} className="size-4" /> Two-factor verification</p>
+            <p className="mb-1.5 flex items-center gap-2 text-sm font-bold text-accent"><Icon d={ICONS.shieldCheck} className="size-4" /> Two-factor verification</p>
+            <p className="mb-3 text-xs leading-relaxed text-mut">Open your authenticator app and enter the current 6-digit code for this account.</p>
             <Field label="Authenticator code" name="code" plain inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" autoFocus hint="6 digits" errors={state.errors?.code}
               className="text-center! text-2xl! font-extrabold! tracking-[.55em]! tabular-nums" />
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <label className="flex cursor-pointer items-center gap-2 font-medium text-mut">
-            <input type="checkbox" name="remember" className="size-4 accent-brand" /> Remember me
+            <input type="checkbox" name="remember" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-brand" /> Remember me
           </label>
           <Link href="/forgot-password" className="font-semibold text-accent transition hover:underline">Forgot password?</Link>
         </div>

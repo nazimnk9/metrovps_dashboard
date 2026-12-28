@@ -29,6 +29,10 @@ export interface Backend {
   deploy(userId: string, order: Order): Promise<FormState & { serviceId?: string }>;
   power(userId: string, serviceId: string, action: "start" | "stop" | "reboot"): Promise<FormState>;
   setPtr(userId: string, address: string, ptr: string): Promise<FormState>;
+  createSnapshot(userId: string, serviceId: string, label: string): Promise<FormState>;
+  restoreSnapshot(userId: string, serviceId: string, snapshotId: string): Promise<FormState>;
+  deleteSnapshot(userId: string, serviceId: string, snapshotId: string): Promise<FormState>;
+  setAutoBackup(userId: string, serviceId: string, enabled: boolean): Promise<FormState>;
 
   addFunds(userId: string, wallet: Wallet, amount: number): Promise<FormState>;
   setAutoApply(userId: string, enabled: boolean): Promise<FormState>;

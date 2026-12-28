@@ -23,8 +23,8 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 
   const { twoFactor } = await backend().getAccount(user.id);
   if (twoFactor.enabled) {
-    if (!code) return { needCode: true, message: "Enter the code from your authenticator app, then sign in again." };
-    if (!verifyTotp(twoFactor.secret, code)) return { needCode: true, message: "That code is not correct." };
+    if (!code) return form.has("code") ? { needCode: true, errors: { code: ["Enter the 6-digit code from your app."] } } : { needCode: true };
+    if (!verifyTotp(twoFactor.secret, code)) return { needCode: true, errors: { code: ["That code is not correct."] } };
   }
 
   await createSession(user.id, remember === "on");

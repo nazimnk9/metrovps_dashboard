@@ -23,13 +23,15 @@ type Action = (state: FormState, form: FormData) => Promise<FormState>;
 const RULES: [string, RegExp][] = [["At least 8 characters", /.{8,}/], ["One upper case letter", /[A-Z]/], ["One lower case letter", /[a-z]/], ["Not entirely numeric", /\D/]];
 const option = (o: string | { value: string; label: string; amount?: number }) => (typeof o === "string" ? { value: o, label: o } : o);
 
-function Control({ field }: { field: FieldSpec }) {
+function Control({ field, labelledBy, invalid }: { field: FieldSpec; labelledBy?: string; invalid?: boolean }) {
   const { name, type = "text", value, options = [] } = field;
   const [typed, setTyped] = useState(value ?? "");
   const [show, setShow] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  if (type === "select") return <Select name={name} defaultValue={value} options={options} labelledBy={`label-${name}`} />;
-  if (type === "textarea") return <textarea name={name} rows={field.rows ?? 5} defaultValue={value} placeholder={field.placeholder} className="field" />;
+  // Fields rendered outside a wrapping <label> still need a name: use the visible label id, else the placeholder.
+  const autoLabel = field.label ? undefined : (field.placeholder ?? name);
+  if (type === "select") return <Select name={name} defaultValue={value} options={options} labelledBy={labelledBy} label={autoLabel} />;
+  if (type === "textarea") return <textarea name={name} rows={field.rows ?? 5} defaultValue={value} placeholder={field.placeholder} aria-labelledby={labelledBy} aria-label={autoLabel} aria-invalid={invalid || undefined} className="field" />;
   if (type === "radio") {
     return (
       <span className="grid gap-2 sm:flex sm:flex-wrap">
@@ -44,15 +46,15 @@ function Control({ field }: { field: FieldSpec }) {
       </span>
     );
   }
-  if (type === "file") return <FileDrop name={name} accept={field.accept} />;
+  if (type === "file") return <FileDrop name={name} accept={field.accept} label={field.label ?? autoLabel} />;
   return (
     <>
       <span className="relative block">
         {type === "code" ? (
-          <input name={name} inputMode="numeric" maxLength={6} autoComplete="one-time-code" placeholder="••••••" className="field h-14! text-center text-2xl font-semibold tracking-[.6em] tabular-nums" />
+          <input name={name} inputMode="numeric" maxLength={6} autoComplete="one-time-code" placeholder="••••••" aria-label={autoLabel} aria-invalid={invalid || undefined} className="field h-14! text-center text-2xl font-semibold tracking-[.6em] tabular-nums" />
         ) : (
           <Input ref={input} name={name} taka={name === "amount"} type={type === "password" && show ? "text" : type} readOnly={field.readOnly} step={field.step}
-            defaultValue={value} placeholder={field.placeholder} onChange={(e) => setTyped(e.target.value)} className={type === "password" ? "pr-16!" : undefined} />
+            defaultValue={value} placeholder={field.placeholder} onChange={(e) => setTyped(e.target.value)} aria-labelledby={labelledBy} aria-label={autoLabel} aria-invalid={invalid || undefined} className={type === "password" ? "pr-16!" : undefined} />
         )}
         {type === "password" && <button type="button" onClick={() => setShow(!show)} className="absolute right-1.5 top-1/2 grid h-7 -translate-y-1/2 place-items-center rounded-md bg-raise px-2.5 text-xs font-medium text-mut transition-colors hover:text-fg">{show ? "Hide" : "Show"}</button>}
       </span>
@@ -120,7 +122,7 @@ export function ActionForm({ action, fields = [], hidden = {}, submit, variant, 
           return (
             <Wrap key={f.name} className={cx("block text-sm font-medium", (f.wide || f.type === "textarea") && "sm:col-span-2")}>
               {f.label && <span id={`label-${f.name}`} className="mb-1.5 block">{f.label}</span>}
-              <span className="block font-normal"><Control field={f} /></span>
+              <span className="block font-normal"><Control field={f} labelledBy={Wrap === "div" && f.label ? `label-${f.name}` : undefined} invalid={!!error} /></span>
               {f.hint && <span className="mt-1.5 block text-xs font-normal text-mut">{f.hint}</span>}
               {error && <span role="alert" className="mt-1.5 flex animate-shake items-center gap-1.5 text-xs font-medium text-bad"><Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v6M12 16.5v.5" className="size-3.5" />{error}</span>}
             </Wrap>

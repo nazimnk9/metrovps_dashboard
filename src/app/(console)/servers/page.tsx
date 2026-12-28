@@ -29,6 +29,7 @@ export default async function Page() {
   return (
     <>
       <PageHeader eyebrow="Services" title="My Services" note={`${services.length} services · ${running} running`}>
+        <a href="/api/export/services" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> Export CSV</a>
         <Link href="/deploy" className={button()}><Icon d={ICONS.plus} className="size-4" /> Order New Service</Link>
       </PageHeader>
 

@@ -17,6 +17,7 @@ export default async function Page() {
   return (
     <>
       <PageHeader eyebrow="B2B" title="B2B Ledger" note="Your B2B balance and transaction history.">
+        <a href="/api/export/ledger" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> Export CSV</a>
         <Link href="/b2b" className={button("ghost")}><Icon d={ICONS.arrowLeft} className="size-4" /> Back to B2B Dashboard</Link>
       </PageHeader>
       <BalanceCard solid className="mb-4 animate-rise" label="B2B Balance" value={data.b2bBalance} />

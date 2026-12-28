@@ -37,6 +37,7 @@ export const ICONS = {
   at: "M12 3a9 9 0 1 0 4 17M15 9v4a3 3 0 0 0 6 0v-1a9 9 0 1 0-3.6 7.2",
   refresh: "M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4",
   history: "M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2",
+  download: "M12 4v10M8 10l4 4 4-4M5 19h14",
   chat: "M4 5h16v11H9l-5 4z",
   network: "M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3",
 } as const;

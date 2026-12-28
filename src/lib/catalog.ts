@@ -50,6 +50,7 @@ export const EXTENSIONS = [".bd", ".com.bd", ".net.bd", ".org.bd", ".info.bd"];
 export const DOMAIN_PRICE = 1200; // sample yearly price
 export const RECORD_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "SRV"];
 export const LIMITS = { minDeposit: 50, maxDeposit: 10000, maxBalance: 30000 };
+export const SNAPSHOT_LIMIT = 6;
 
 export const money = (n: number) => `৳\u202F${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 export const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });

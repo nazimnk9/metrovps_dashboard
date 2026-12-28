@@ -44,7 +44,7 @@ export function Input({ taka, plain, className, ...props }: React.ComponentProps
 }
 
 /** Drop area around a real file input, so drag and drop and keyboard both work. */
-export function FileDrop({ name, accept }: { name: string; accept?: string }) {
+export function FileDrop({ name, accept, label }: { name: string; accept?: string; label?: string }) {
   const [file, setFile] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -62,7 +62,7 @@ export function FileDrop({ name, accept }: { name: string; accept?: string }) {
         <span className="block truncate font-medium">{file || "Drop a file here"}</span>
         <span className="block text-xs font-normal text-mut">{file ? "Click to choose another" : "or click to browse"}</span>
       </span>
-      <input ref={input} type="file" name={name} accept={accept} onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="absolute inset-0 cursor-pointer opacity-0" />
+      <input ref={input} type="file" name={name} accept={accept} aria-label={label ?? "Upload file"} onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="absolute inset-0 cursor-pointer opacity-0" />
     </span>
   );
 }

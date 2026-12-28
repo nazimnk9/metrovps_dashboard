@@ -17,6 +17,7 @@ export default async function Page() {
   return (
     <>
       <PageHeader eyebrow="Domain" title="My Domains" note="Registrations, renewal dates and verification status.">
+        <a href="/api/export/domains" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> Export CSV</a>
         <Link href="/domains/register" className={button()}><Icon d={ICONS.plus} className="size-4" /> Register Domain</Link>
       </PageHeader>
       <div className="stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
