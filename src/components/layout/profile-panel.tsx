@@ -14,11 +14,10 @@ export interface Summary { servers: number; online: number; tickets: number; due
 
 export const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
-export function Avatar({ name, className = "size-11 text-sm" }: { name: string; className?: string }) {
+export function Avatar({ name, className = "size-9 text-xs" }: { name: string; className?: string }) {
   return (
-    <span className={cx("relative grid shrink-0 place-items-center rounded-full bg-linear-to-br from-brand to-brand-sky font-display font-bold text-white", className)}>
+    <span className={cx("grid shrink-0 place-items-center rounded-full bg-ink font-semibold text-ink-fg", className)}>
       {initials(name)}
-      <span className="absolute bottom-0 right-0 size-1/4 rounded-full border-2 border-panel bg-ok" />
     </span>
   );
 }
@@ -42,51 +41,68 @@ export function ProfilePanel({ open, onClose, user, summary }: { open: boolean; 
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()} aria-label="Your profile"
-      className="m-0 ml-auto h-dvh max-h-dvh w-[min(24rem,100vw)] overflow-y-auto border-l border-line bg-panel p-0 text-fg backdrop:bg-ink/60 backdrop:backdrop-blur-sm open:animate-slide">
-      <div className="relative h-32 bg-linear-to-br from-ink via-[#003a9e] to-brand">
-        <button onClick={onClose} aria-label="Close profile" className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-white/15 text-white transition hover:rotate-90 hover:bg-white/30">
-          <Icon d={ICONS.close} />
+      className="m-0 ml-auto h-dvh max-h-dvh w-[min(23rem,100vw)] overflow-y-auto border-l border-line bg-panel p-0 text-fg shadow-lift backdrop:bg-ink/50 open:animate-slide">
+      <div className="flex h-14 items-center justify-between border-b border-line px-5">
+        <p className="text-sm font-semibold">Account</p>
+        <button onClick={onClose} aria-label="Close profile" className="grid size-8 place-items-center rounded-lg text-mut transition-colors hover:bg-raise hover:text-fg">
+          <Icon d={ICONS.close} className="size-4" />
         </button>
       </div>
-      <div className="stagger -mt-12 space-y-5 px-6 pb-8">
-        <div className="text-center">
-          <Avatar name={user.name} className="mx-auto size-24 border-4 border-panel text-2xl shadow-xl" />
-          <h2 className="mt-3 break-words text-xl font-bold">{user.name}</h2>
-          <p className="break-all text-sm text-mut">{user.email}</p>
-          <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1"><Taka value={summary.balance} className="text-lg text-accent" /><span className="inline-flex items-center gap-1 text-sm font-medium text-mut">B2B <Taka value={summary.b2bBalance} className="text-base" /></span></p>
-          <span className="mt-2 inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">Demo account</span>
+      <div className="space-y-6 px-5 pb-8 pt-5">
+        <div className="flex items-center gap-3">
+          <Avatar name={user.name} className="size-12 text-sm" />
+          <div className="min-w-0">
+            <h2 className="truncate text-base font-semibold">{user.name}</h2>
+            <p className="truncate text-sm text-mut">{user.email}</p>
+          </div>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+
+        <dl className="grid grid-cols-2 divide-x divide-line rounded-lg border border-line">
+          <div className="px-3.5 py-3">
+            <dt className="text-xs text-mut">Wallet balance</dt>
+            <dd className="mt-1 text-lg font-semibold tracking-tight"><Taka value={summary.balance} /></dd>
+          </div>
+          <div className="px-3.5 py-3">
+            <dt className="text-xs text-mut">B2B credit</dt>
+            <dd className="mt-1 text-lg font-semibold tracking-tight"><Taka value={summary.b2bBalance} /></dd>
+          </div>
+        </dl>
+
+        <div className="grid grid-cols-3 divide-x divide-line rounded-lg border border-line">
           {stats.map((s) => (
-            <Link key={s.label} href={s.href} onClick={onClose} className="rounded-2xl bg-raise/70 px-1 py-3 text-center transition hover:-translate-y-1 hover:bg-raise">
-              <span className="block font-display text-lg font-bold">{s.value}</span>
+            <Link key={s.label} href={s.href} onClick={onClose} className="px-2 py-3 text-center transition-colors hover:bg-raise">
+              <span className="block text-base font-semibold tabular-nums">{s.value}</span>
               <span className="text-xs text-mut">{s.label}</span>
             </Link>
           ))}
         </div>
-        <ul className="space-y-1">
+
+        <ul className="space-y-0.5">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} onClick={onClose} className="group flex items-center gap-3 rounded-2xl p-3 text-sm font-bold transition hover:bg-raise">
-                <span className="grid size-9 place-items-center rounded-xl bg-accent/10 text-accent"><Icon d={l.icon} /></span>
+              <Link href={l.href} onClick={onClose} className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors hover:bg-raise">
+                <Icon d={l.icon} className="size-[18px] text-mut" />
                 {l.label}
-                <Icon d={ICONS.chevron} className="ml-auto size-4 text-mut transition group-hover:translate-x-1" />
+                <Icon d={ICONS.chevron} className="ml-auto size-4 text-mut" />
               </Link>
             </li>
           ))}
         </ul>
-        <form action={toggleTheme}>
-          <button className="flex w-full items-center gap-3 rounded-2xl p-3 text-sm font-bold transition hover:bg-raise">
-            <span className="grid size-9 place-items-center rounded-xl bg-accent/10 text-accent"><Icon d={ICONS.moon} /></span>
-            Dark mode
-            <span className="ml-auto flex h-6 w-11 rounded-full bg-line p-0.5 transition dark:bg-brand">
-              <span className="size-5 rounded-full bg-white shadow transition-transform dark:translate-x-5" />
-            </span>
-          </button>
-        </form>
-        <form action={logout}>
-          <button className={cx(button("danger"), "w-full")}><Icon d={ICONS.logout} className="size-4" />Sign out</button>
-        </form>
+
+        <div className="space-y-2 border-t border-line pt-5">
+          <form action={toggleTheme}>
+            <button className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors hover:bg-raise">
+              <Icon d={ICONS.moon} className="size-[18px] text-mut" />
+              Dark mode
+              <span className="ml-auto flex h-5 w-9 rounded-full bg-line p-0.5 transition-colors dark:bg-accent">
+                <span className="size-4 rounded-full bg-panel shadow-sm transition-transform dark:translate-x-4" />
+              </span>
+            </button>
+          </form>
+          <form action={logout}>
+            <button className={cx(button("danger"), "w-full")}><Icon d={ICONS.logout} className="size-4" />Sign out</button>
+          </form>
+        </div>
       </div>
     </dialog>
   );

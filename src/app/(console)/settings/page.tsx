@@ -19,7 +19,8 @@ export default async function Page() {
   const { profile: p, preferences: e } = data;
   return (
     <>
-      <PageHeader title="My Profile" />
+      <PageHeader eyebrow="Account" title="My Profile" note="Your details, billing contacts and notification preferences." />
+      <div className="max-w-4xl">
       <Tabs tabs={[
         { label: "General", content: (
           <Card>
@@ -43,6 +44,7 @@ export default async function Page() {
           ]} /></Card>
         ) },
       ]} />
+      </div>
     </>
   );
 }

@@ -6,102 +6,135 @@
   @media (48rem <= width < 64rem) { &:where([data-side="auto"] *) { @slot; } }
 }
 
-/* Calm neutrals; the logo blue (#00B2FF → #0061FF) marks what you can act on. */
+/* MetroVPS console: flat surfaces, hairline borders, one blue accent.
+   Colour is reserved for status and primary actions; everything else is neutral. */
 :root {
-  --bg: #e8f2ff; --panel: #ffffff; --raise: #f0f4fa; --line: #cddcf5;
-  --fg: #0a1122; --mut: #46526b; --accent: #0061ff; --accent-fg: #ffffff; --sky: #00b2ff;
-  --ok: #067a4c; --warn: #955800; --bad: #c92a36;
-  --shadow: 0 24px 50px -32px rgb(0 64 144 / .5);
-  --glass-a: rgb(255 255 255 / .96); --glass-b: rgb(255 255 255 / .82); --edge: rgb(255 255 255 / .95);
-  --lift: 0 12px 28px -14px rgb(10 40 110 / .22);
+  --bg: #f4f5f7; --panel: #ffffff; --raise: #f7f8fa;
+  --line: #e2e5ea; --line-strong: #c9cfd8;
+  --fg: #101722; --mut: #5b6675;
+  --accent: #0b5cd5; --accent-fg: #ffffff;
+  --ok: #157a55; --warn: #93600a; --bad: #c23030;
+  --ink: #0f172a; --ink-fg: #ffffff;
+  --shadow: 0 1px 2px rgb(16 23 34 / .05);
+  --lift: 0 12px 32px -16px rgb(16 23 34 / .28);
 }
 :root.dark {
-  --bg: #000a16; --panel: #08162f; --raise: #10244a; --line: #1a3058;
-  --fg: #edf2fb; --mut: #a6b4cc; --accent: #3b8dff;
-  --ok: #43d399; --warn: #f7b955; --bad: #ff7079;
-  --shadow: 0 24px 50px -30px rgb(0 0 0 / .9);
-  --glass-a: rgb(15 36 72 / .92); --glass-b: rgb(8 22 47 / .8); --edge: rgb(120 170 255 / .16);
-  --lift: 0 14px 30px -14px rgb(0 0 0 / .8);
+  --bg: #0b0e13; --panel: #11151c; --raise: #161b23;
+  --line: #222933; --line-strong: #35404f;
+  --fg: #e8ecf2; --mut: #8e99aa;
+  --accent: #2f6ee5; --accent-fg: #ffffff;
+  --ok: #3fc48f; --warn: #dda23e; --bad: #ee7070;
+  --ink: #0a0e14; --ink-fg: #eef2f8;
+  --shadow: 0 1px 2px rgb(0 0 0 / .35);
+  --lift: 0 14px 34px -14px rgb(0 0 0 / .7);
 }
 
 @theme inline {
-  --color-bg: var(--bg); --color-panel: var(--panel); --color-raise: var(--raise); --color-line: var(--line);
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-raise: var(--raise);
+  --color-line: var(--line); --color-line-strong: var(--line-strong);
   --color-fg: var(--fg); --color-mut: var(--mut); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg);
-  --color-sky: var(--sky); --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
-  --color-brand-sky: #00b2ff; --color-brand: #0061ff; --color-ink: #000a16;
+  --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
+  --color-ink: var(--ink); --color-ink-fg: var(--ink-fg);
+  --color-sky: var(--accent); --color-brand: var(--accent); --color-brand-sky: var(--accent); --color-signal: var(--ok);
   --shadow-soft: var(--shadow); --shadow-lift: var(--lift);
-  --font-sans: var(--font-body), var(--font-bn), system-ui, sans-serif;
-  --font-display: var(--font-body), system-ui, sans-serif;
-  --font-taka: var(--font-bn), system-ui, sans-serif;
-  --animate-rise: rise .55s cubic-bezier(.16,1,.3,1) backwards;
-  --animate-pop: pop .28s cubic-bezier(.16,1,.3,1) backwards;
-  --animate-slide: slide .45s cubic-bezier(.16,1,.3,1);
-  --animate-toast: toast .45s cubic-bezier(.16,1,.3,1) backwards;
+  /* The Bengali face is the fallback that draws the ৳ sign inside plain text. */
+  --font-sans: var(--font-body), var(--font-bn), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body), var(--font-bn), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), var(--font-bn), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-taka: var(--font-bn), ui-sans-serif, system-ui, sans-serif;
+  --animate-rise: rise .28s ease-out backwards;
+  --animate-pop: pop .2s ease-out backwards;
+  --animate-slide: slide .24s ease-out;
+  --animate-toast: toast .28s ease-out backwards;
   --animate-timer: timer 4s linear forwards;
-  --animate-draw: draw 1.3s cubic-bezier(.16,1,.3,1) both;
-  --animate-grow: grow .9s cubic-bezier(.16,1,.3,1) both;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-aurora: aurora 13s ease-in-out infinite alternate;
-  --animate-shine: shine 4s linear infinite;
-  @keyframes aurora { to { transform: translate(12vw, 9vh) scale(1.3); } }
-  @keyframes shine { to { background-position: 200% center; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-  @keyframes pop { from { opacity: 0; transform: scale(.96); } }
-  @keyframes slide { from { transform: translateX(100%); } }
-  @keyframes toast { from { opacity: 0; transform: translateY(16px) scale(.96); } }
-  @keyframes timer { to { transform: scaleX(0); } }
-  @keyframes draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
-  @keyframes grow { from { transform: scaleX(0); } }
-  @keyframes float { 50% { transform: translateY(-8px); } }
+  --animate-draw: draw .9s ease-out both;
+  --animate-grow: grow .6s ease-out both;
+  --animate-grow-y: grow-y .6s ease-out both;
+  --animate-shake: shake .4s cubic-bezier(.36, .07, .19, .97);
 }
 
-/* Small text stays a little larger than the Tailwind default, without scaling the layout. */
-@theme { --text-xs: .8rem; --text-xs--line-height: 1.15rem; --text-sm: .875rem; --text-sm--line-height: 1.3rem; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(2px) scale(.99); } }
+@keyframes slide { from { transform: translateX(100%); } }
+@keyframes toast { from { opacity: 0; transform: translateY(10px); } }
+@keyframes timer { to { transform: scaleX(0); } }
+@keyframes draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-3px); } 40%, 60% { transform: translateX(3px); } }
+@keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1.02); } }
+@keyframes kenburns-drift { from { transform: scale(1.12) translate3d(-1.25%, -1%, 0); } to { transform: scale(1.04) translate3d(1.25%, 1%, 0); } }
+@keyframes caption-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes slide-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Auth showcase slider: slow photo drift, caption entrance and the auto-advance bar.
+   The timer duration matches AUTH_SLIDE_MS in src/components/auth/slides.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-photo { transform: scale(1.02); }
+  [data-active="true"] .auth-photo { animation: kenburns 8s ease-out both; }
+  [data-active="true"]:nth-child(even) .auth-photo { animation-name: kenburns-drift; }
+  [data-running="false"] .auth-photo { animation-play-state: paused; }
+
+  .auth-caption > * { animation: caption-rise .6s cubic-bezier(.22, .75, .25, 1) backwards; }
+  .auth-caption > *:nth-child(2) { animation-delay: 80ms; }
+  .auth-caption > *:nth-child(3) { animation-delay: 160ms; }
+  .auth-caption > *:nth-child(4) { animation-delay: 240ms; }
+
+  .auth-timer { transform-origin: left; animation: slide-timer 6.5s linear forwards; }
+  [data-running="false"] .auth-timer { animation-play-state: paused; }
+}
+
+/* Smaller corner radii everywhere, and small text stays readable without scaling the layout. */
+@theme {
+  --radius-lg: .5rem; --radius-xl: .625rem; --radius-2xl: .75rem; --radius-3xl: .875rem;
+  --text-xs: .8125rem; --text-xs--line-height: 1.15rem; --text-sm: .875rem; --text-sm--line-height: 1.4rem;
+}
 
 @layer base {
-  /* Nothing may push a card wider than it is. */
-  .glass, .glass :where(div, ul, li, dl, p, span, form, label) { min-width: 0; }
-  .glass { overflow-wrap: anywhere; }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  html, body { min-height: 100%; }
   body { @apply bg-bg text-fg font-sans antialiased; }
   h1, h2, h3 { @apply tracking-tight; }
+  ::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   button, select, summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
-/* Frosted surface used by cards and navigation. */
+/* Flat card surface. */
 @utility glass {
-  background-image: linear-gradient(150deg, var(--glass-a), var(--glass-b));
-  border: 1px solid var(--edge);
+  background: var(--panel);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(22px) saturate(160%);
+  overflow-wrap: anywhere;
 }
 
-/* Card that answers the pointer (see components/layout/spotlight.tsx). */
+/* Interactive card: a slightly stronger border on hover, nothing moving. */
 @utility spot {
-  position: relative; isolation: isolate;
-  transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .3s, box-shadow .3s;
-  &::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity .3s;
-    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(0 130 255 / .07), transparent 70%);
-  }
-  &:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: var(--lift); }
-  &:hover::before { opacity: 1; }
+  transition: border-color .15s ease;
+  &:hover { border-color: var(--line-strong); }
 }
 
 @utility stagger {
-  & > * { animation: var(--animate-rise); }
-  & > :nth-child(2) { animation-delay: .05s; }
-  & > :nth-child(3) { animation-delay: .1s; }
-  & > :nth-child(4) { animation-delay: .15s; }
-  & > :nth-child(n+5) { animation-delay: .2s; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  & > * { animation: rise .28s ease-out backwards; }
 }
 
 @utility brand-hero {
-  background-image: linear-gradient(120deg, #000a16 0%, #0043b8 45%, #0061ff 70%, #00b2ff 100%);
+  background: var(--ink);
+  color: var(--ink-fg);
+}
+
+/* Hairline grid for dark brand surfaces. */
+@utility hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / .05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@utility text-gradient {
+  color: var(--accent);
 }
 
 @utility no-scrollbar {
@@ -111,34 +144,56 @@
 
 /* Every text field, textarea and dropdown button. */
 @utility field {
-  width: 100%; min-height: 3rem; border-radius: 1rem; border: 2px solid var(--line); background: var(--panel);
-  padding: .5rem .875rem; font-size: .875rem; outline: none;
-  transition: border-color .25s, box-shadow .25s;
-  &::placeholder { color: color-mix(in srgb, var(--mut) 70%, transparent); font-weight: 500; }
-  &:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-  &:focus, &.field-open { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 12px 26px -16px var(--accent); }
+  width: 100%; min-height: 2.5rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--panel);
+  padding: .375rem .75rem; font-size: .875rem; font-weight: 400; color: var(--fg); outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  &::placeholder { color: color-mix(in srgb, var(--mut) 72%, transparent); }
+  &:hover { border-color: var(--line-strong); }
+  &:focus, &.field-open { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
   &[aria-invalid="true"] { border-color: var(--bad); }
+  &[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 16%, transparent); }
   &[readonly] { background: var(--raise); }
+  &:disabled { opacity: .6; }
 }
 
-/* Label and value pairs shown as separate rows. */
+/* Label and value pairs shown as rows with hairline dividers. */
 @utility rows {
-  display: grid; gap: .4rem;
-  & > div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: .875rem; background: var(--raise); padding: .6rem .8rem; }
-  & dt { color: var(--mut); font-weight: 500; }
-  & dd { min-width: 0; text-align: right; font-weight: 800; overflow-wrap: anywhere; }
+  display: grid; column-gap: 1.5rem;
+  & > div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--line); padding: .625rem 0; }
+  & > div:last-child { border-bottom: 0; }
+  & dt { color: var(--mut); font-weight: 400; }
+  & dd { min-width: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
 }
 
-@layer base {
-  main .glass h2::before {
-    content: ""; display: inline-block; width: .3rem; height: .95em; margin-right: .55rem; vertical-align: -.1em;
-    border-radius: 9px; background: linear-gradient(var(--sky), var(--accent));
+/* Lift the card that has an open dropdown above its neighbours. */
+:where(.glass):has([role="combobox"][aria-expanded="true"]) { position: relative; z-index: 30; }
+
+/* Card headings share one weight so every panel across the console reads the same. */
+.glass { min-width: 0; }
+.glass h2, .glass h3 { font-weight: 600; }
+
+@utility hud {
+  font-family: var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+}
+
+@page { margin: 14mm; }
+
+/* Printed invoices always use the light palette, whatever theme the screen is in. */
+@media print {
+  html, html.dark {
+    color-scheme: light;
+    --bg: #ffffff; --panel: #ffffff; --raise: #f6f7f9;
+    --line: #d9dee6; --line-strong: #b8c0cc;
+    --fg: #0f172a; --mut: #4b5565;
+    --accent: #0b5cd5; --accent-fg: #ffffff;
+    --ok: #157a55; --warn: #93600a; --bad: #c23030;
+    --ink: #0f172a; --ink-fg: #ffffff;
+    --shadow: none; --lift: none;
   }
-  /* Lift the card that has an open dropdown above its neighbours. */
-  :where(.glass):has([role="combobox"][aria-expanded="true"]) { position: relative; z-index: 30; }
+  .no-print { display: none !important; }
+  body { background: #fff; }
 }
 
-/* Content dissolves before it reaches the top bar. The fade is as tall as the top padding. */
-@utility scroll-fade {
-  mask-image: linear-gradient(to bottom, transparent, #000 1.5rem);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

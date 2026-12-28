@@ -2,9 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import type { Route } from "next";
 import { cookies } from "next/headers";
 import type { Alert } from "@/components/layout/notifications";
-import { Aurora } from "@/components/layout/aurora";
 import { Shell, type SidebarPref } from "@/components/layout/shell";
-import { Spotlight } from "@/components/layout/spotlight";
 import { ThemeButton } from "@/components/layout/theme-button";
 import { backend } from "@/server/backend";
 import { requireUser } from "@/server/dal";
@@ -31,8 +29,6 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
 
   return (
     <>
-      <Aurora />
-      <Spotlight />
       <Toaster />
       <Shell alerts={alerts} user={user} summary={summary} initialPref={pref} themeButton={<ThemeButton />}>{children}</Shell>
     </>

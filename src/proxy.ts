@@ -35,4 +35,5 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|.*[.]png$).*)"] };
+// Static files in public/ must skip the login redirect, or signed-out pages lose their images.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|.*[.](?:png|webp)$).*)"] };

@@ -9,8 +9,16 @@ export interface NewTicket { subject: string; department: string; priority: stri
  * against the real backend. Every method takes the signed-in user's id and
  * MUST only touch records owned by that user. Money rules are enforced here.
  */
+export interface NewAccount { name: string; email: string; mobile: string; password: string }
+
 export interface Backend {
   verifyCredentials(email: string, password: string): Promise<User | null>;
+  /** Demo-only shortcut used by the "try the demo account" button. Omit for a real backend. */
+  signInDemo?(): Promise<User | null>;
+  registerAccount(account: NewAccount): Promise<{ user?: User; error?: string }>;
+  /** Returns the code that a real backend would email. Omit `code` when reset is not possible. */
+  requestPasswordReset(email: string): Promise<{ code?: string; error?: string }>;
+  resetPassword(email: string, code: string, password: string): Promise<FormState>;
   getUser(userId: string): Promise<User | null>;
   getAccount(userId: string): Promise<Account>;
   checkPassword(userId: string, password: string): Promise<boolean>;
@@ -21,6 +29,10 @@ export interface Backend {
   deploy(userId: string, order: Order): Promise<FormState & { serviceId?: string }>;
   power(userId: string, serviceId: string, action: "start" | "stop" | "reboot"): Promise<FormState>;
   setPtr(userId: string, address: string, ptr: string): Promise<FormState>;
+  createSnapshot(userId: string, serviceId: string, label: string): Promise<FormState>;
+  restoreSnapshot(userId: string, serviceId: string, snapshotId: string): Promise<FormState>;
+  deleteSnapshot(userId: string, serviceId: string, snapshotId: string): Promise<FormState>;
+  setAutoBackup(userId: string, serviceId: string, enabled: boolean): Promise<FormState>;
 
   addFunds(userId: string, wallet: Wallet, amount: number): Promise<FormState>;
   setAutoApply(userId: string, enabled: boolean): Promise<FormState>;

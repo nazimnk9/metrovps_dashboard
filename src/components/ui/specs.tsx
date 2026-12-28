@@ -15,11 +15,11 @@ export function Specs({ plan, disk, inline }: { plan: Plan; disk: string; inline
   return (
     <span className={cx(inline ? "mt-2 flex flex-wrap gap-1.5" : "grid grid-cols-2 gap-2")}>
       {items.map(([label, value]) => (
-        <span key={label} title={label} className={cx("flex items-center gap-1.5 rounded-xl bg-raise", inline ? "px-2 py-1 text-xs" : "p-2.5")}>
-          <Icon d={ICON[label]} className="size-4 text-accent" />
+        <span key={label} title={label} className={cx("flex items-center gap-2 rounded-md bg-raise", inline ? "px-2 py-1 text-xs" : "p-2.5")}>
+          <Icon d={ICON[label]} className={cx("shrink-0 text-mut", inline ? "size-3" : "size-4")} />
           <span>
-            {!inline && <span className="block text-xs font-semibold text-mut">{label}</span>}
-            <span className="block text-[13px] font-extrabold">{value}</span>
+            {!inline && <span className="block text-[11px] text-mut">{label}</span>}
+            <span className="block text-[13px] font-medium">{value}</span>
           </span>
         </span>
       ))}

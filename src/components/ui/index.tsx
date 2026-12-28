@@ -2,25 +2,26 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 export const button = (variant: "primary" | "ghost" | "danger" = "primary") =>
   cx(
-    "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 text-sm font-semibold",
-    "transition duration-200 active:scale-[.97] disabled:pointer-events-none disabled:opacity-50",
-    variant === "primary" && "bg-linear-to-b from-[#0a74ff] to-[#0058e8] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.2),0_1px_2px_rgb(0_60_170/.4)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/.2),0_8px_20px_-8px_#0061ff] hover:brightness-110",
-    variant === "ghost" && "border border-line bg-panel shadow-soft hover:border-accent/50 hover:bg-raise",
-    variant === "danger" && "border border-bad/30 text-bad hover:bg-bad/10",
+    "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium",
+    "transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50",
+    variant === "primary" && "bg-accent text-accent-fg hover:bg-accent/90",
+    variant === "ghost" && "border border-line bg-panel text-fg hover:border-line-strong hover:bg-raise",
+    variant === "danger" && "border border-bad/30 bg-panel text-bad hover:bg-bad/10",
   );
 
 export function Card({ className, ...props }: React.ComponentProps<"section">) {
-  return <section className={cx("glass rounded-3xl p-5 sm:p-6", className)} {...props} />;
+  return <section className={cx("glass rounded-xl p-5", className)} {...props} />;
 }
 
-export function PageHeader({ title, note, children }: { title: string; note?: string; children?: React.ReactNode }) {
+export function PageHeader({ title, note, eyebrow, children }: { title: string; note?: string; eyebrow?: string; children?: React.ReactNode }) {
   return (
-    <header className="mb-6 flex animate-rise flex-wrap items-center justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="break-words text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-        {note && <p className="mt-1 text-sm text-mut">{note}</p>}
+        {eyebrow && <p className="mb-1.5 text-xs font-medium text-mut">{eyebrow}</p>}
+        <h1 className="text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]">{title}</h1>
+        {note && <p className="mt-1.5 max-w-2xl text-pretty text-sm text-mut">{note}</p>}
       </div>
-      {children}
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </header>
   );
 }
@@ -34,11 +35,8 @@ const TONES: Record<string, string> = {
 
 export function Status({ value }: { value: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize", TONES[value] ?? "bg-raise text-mut")}>
-      <span className="relative flex size-1.5">
-        {value === "running" && <span className="absolute inset-0 animate-ping rounded-full bg-current opacity-60" />}
-        <span className="size-1.5 rounded-full bg-current" />
-      </span>
+    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium capitalize", TONES[value] ?? "bg-raise text-mut")}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {value === "running" ? "Active" : value}
     </span>
   );

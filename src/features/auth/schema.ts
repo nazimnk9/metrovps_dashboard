@@ -6,7 +6,7 @@ export const newPassword = z.string().min(8, "At least 8 characters").max(200)
   .regex(/\D/, "Cannot be entirely numeric");
 
 export const loginSchema = z.object({
-  code: z.string().trim().max(6).optional(),
+  code: z.union([z.literal(""), z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code from your app")]).optional(),
   email: z.email("Enter a valid email").max(320),
   password: z.string().min(1, "Enter your password").max(200),
   remember: z.literal("on").optional(),
@@ -25,3 +25,12 @@ export const registerSchema = z
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
 
 export const emailSchema = z.object({ email: z.email("Enter a valid email").max(320) });
+
+export const resetSchema = z
+  .object({
+    email: z.email("Enter a valid email").max(320),
+    code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+    password: newPassword,
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });

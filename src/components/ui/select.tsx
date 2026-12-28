@@ -60,23 +60,23 @@ export function Select({ name, value, defaultValue, onChange, options, label, la
       {name && <input type="hidden" name={name} value={current} />}
       <button ref={button} type="button" role="combobox" aria-expanded={open} aria-controls={id} aria-haspopup="listbox" aria-label={label} aria-labelledby={labelledBy}
         aria-activedescendant={open ? `${id}-${active}` : undefined} onClick={(e) => { e.currentTarget.focus(); if (open) setOpen(false); else show(); }} onKeyDown={key} onBlur={() => setOpen(false)}
-        className={cx("field flex items-center gap-2.5", small ? "h-9! rounded-xl! px-2.5! text-xs" : "pl-2!", open && "field-open")}>
-        {!small && (
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
-            <Icon d={icon ?? "M5 7h14M5 12h14M5 17h9"} className="size-4" />
+        className={cx("field flex items-center gap-2", small ? "h-9! min-h-0! rounded-lg! px-2.5! text-xs" : icon ? "pl-2!" : "", open && "field-open")}>
+        {!small && icon && (
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-raise text-mut">
+            <Icon d={icon} className="size-4" />
           </span>
         )}
-        <span className="min-w-0 flex-1 truncate text-left font-semibold">{list[selected]?.label}</span>
-        <Icon d={ICONS.chevron} className={cx("size-4 text-accent transition-transform duration-300", open ? "-rotate-90" : "rotate-90")} />
+        <span className="min-w-0 flex-1 truncate text-left font-medium">{list[selected]?.label}</span>
+        <Icon d={ICONS.chevron} className={cx("size-4 text-mut transition-transform duration-200", open ? "-rotate-90" : "rotate-90")} />
       </button>
       {open && (
-        <ul ref={menu} id={id} role="listbox" className={cx("no-scrollbar absolute left-0 z-40 max-h-64 w-full min-w-40 animate-pop overflow-y-auto rounded-2xl border border-line bg-panel p-1.5 shadow-lift", up ? "bottom-full mb-2" : "top-full mt-2")}>
+        <ul ref={menu} id={id} role="listbox" className={cx("no-scrollbar absolute left-0 z-40 max-h-64 w-full min-w-40 animate-pop overflow-y-auto rounded-xl border border-line bg-panel p-1 shadow-lift", up ? "bottom-full mb-1.5" : "top-full mt-1.5")}>
           {list.map((o, i) => (
             <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={i === selected}
               onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => pick(i)}
-              className={cx("flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
-                i === active && "translate-x-0.5 bg-accent/10 text-accent", i === selected && "bg-linear-to-r from-brand to-brand-sky text-white!")}>
-              {o.label}{i === selected && <span aria-hidden>✓</span>}
+              className={cx("flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors",
+                i === active && i !== selected && "bg-raise", i === selected && "bg-accent/10 font-semibold text-accent")}>
+              {o.label}{i === selected && <Icon d={ICONS.check} className="size-4" />}
             </li>
           ))}
         </ul>

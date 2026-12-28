@@ -1,24 +1,27 @@
-import { Aurora } from "@/components/layout/aurora";
+import Link from "next/link";
+import { AuthBanner, AuthDeck } from "@/components/auth/auth-deck";
 import { ThemeButton } from "@/components/layout/theme-button";
 import { Logo } from "@/components/ui/logo";
 
-const features = ["Quick deploy", "Live server status", "Easy billing", "Support tickets"];
-
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative mx-auto grid min-h-dvh max-w-6xl content-center items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1.2fr_1fr]">
-      <Aurora />
-      <ThemeButton className="fixed right-4 top-4" />
-      <section className="max-lg:mx-auto max-lg:w-full max-lg:max-w-md">
-        <Logo className="w-48 sm:w-56" />
-        <h2 className="mt-12 animate-rise text-5xl font-extrabold leading-[1.08] tracking-tight max-lg:hidden xl:text-6xl">
-          Your cloud,<br />ready to <span className="animate-shine bg-linear-to-r from-brand via-brand-sky to-brand bg-[length:200%] bg-clip-text text-transparent">fly.</span>
-        </h2>
-        <ul className="stagger mt-8 flex flex-wrap gap-2 max-lg:hidden">
-          {features.map((f) => <li key={f} className="glass rounded-2xl px-4 py-2.5 text-sm font-bold">{f}</li>)}
-        </ul>
+    <main className="min-h-dvh md:grid md:grid-cols-2">
+      <AuthDeck />
+      <section className="flex min-h-dvh flex-col px-4 pb-8 sm:px-6 md:px-8 xl:px-12">
+        <div className="flex items-center justify-between gap-3 py-4">
+          <Link href="/login" className="md:hidden" aria-label="MetroVPS sign in"><Logo className="w-36 sm:w-40" /></Link>
+          <ThemeButton className="ml-auto" />
+        </div>
+        <div className="mx-auto mt-2 w-full max-w-[26rem] md:hidden"><AuthBanner /></div>
+        <div className="flex flex-1 items-center justify-center py-8 sm:py-10">
+          <div className="w-full max-w-[26rem] animate-rise">{children}</div>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-mut">
+          <span>© {new Date().getFullYear()} MetroVPS</span>
+          <a className="transition-colors hover:text-fg" href="https://metrovps.com/legal/privacy-policy" target="_blank" rel="noreferrer">Privacy</a>
+          <a className="transition-colors hover:text-fg" href="https://metrovps.com/legal/terms-of-service" target="_blank" rel="noreferrer">Terms</a>
+        </div>
       </section>
-      <div className="glass mx-auto w-full max-w-md animate-rise rounded-3xl p-6 sm:p-8">{children}</div>
     </main>
   );
 }
