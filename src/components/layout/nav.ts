@@ -13,7 +13,7 @@ const I = {
 };
 
 export const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: "", items: [item("/overview", "Dashboard", I.home)] },
+  { title: "Workspace", items: [item("/overview", "Dashboard", I.home)] },
   { title: "B2B", items: [item("/b2b", "B2B Dashboard", I.briefcase), item("/b2b/api", "B2B API", I.key), item("/b2b/ledger", "B2B Ledger", I.list), item("/b2b/transfer", "Transfer Credit", I.swap)] },
   { title: "Domain", items: [item("/domains/register", "Domain Registration", I.globe), item("/domains", "My Domains", I.rocket), item("/dns", "DNS Management", I.server)] },
   { title: "Service", items: [item("/deploy", "Order New Service", I.plus), item("/servers", "My Services", I.server), item("/ips", "Manage IPs", I.network)] },

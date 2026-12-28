@@ -6,12 +6,13 @@ import { requireUser } from "@/server/dal";
 
 export const metadata: Metadata = { title: "My Tickets" };
 
-async function account() {
-  const user = await requireUser();
-  return { user, data: await backend().getAccount(user.id) };
-}
-
 export default async function Page() {
-  const { tickets } = (await account()).data;
-  return <><PageHeader title="Support Tickets" /><TicketList tickets={tickets} /></>;
+  const user = await requireUser();
+  const { tickets } = await backend().getAccount(user.id);
+  return (
+    <>
+      <PageHeader eyebrow="Support" title="Support Tickets" note="Track conversations with our team and open new requests." />
+      <TicketList tickets={tickets} />
+    </>
+  );
 }

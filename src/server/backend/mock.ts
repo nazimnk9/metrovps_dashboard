@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomInt, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { DOMAIN_PRICE, LIMITS, money, PLANS, priceFor } from "@/lib/catalog";
 import type { Account, FormState, User, Wallet } from "@/lib/types";
 import { env } from "../env";
@@ -7,27 +7,47 @@ import { verifyTotp } from "../totp";
 import { ago, ahead, seed, token } from "./seed";
 import type { Backend } from "./types";
 
-const USER_ID = "demo-user";
-interface Store { account: Account; passwordHash?: Buffer }
+interface StoredPassword { salt: string; hash: Buffer }
+interface UserRecord { user: User; account: Account; passwordHash: StoredPassword }
+interface ResetTicket { code: string; expires: number }
+interface Store { users: Map<string, UserRecord>; byEmail: Map<string, string>; resets: Map<string, ResetTicket> }
 
 // Kept on globalThis so data survives hot reloads. It resets when the process restarts.
-const g = globalThis as unknown as { __demo?: Store };
-const store = () => (g.__demo ??= { account: seed() });
-function acct(userId: string) {
-  if (userId !== USER_ID) throw new Error("Unknown user");
-  return store().account;
+const g = globalThis as unknown as { __demoAccounts?: Store };
+
+const hashPassword = (password: string): StoredPassword => {
+  const salt = randomUUID();
+  return { salt, hash: scryptSync(password, salt, 32) };
+};
+const passwordMatches = (stored: StoredPassword, password: string) =>
+  timingSafeEqual(scryptSync(password, stored.salt, 32), stored.hash);
+
+function store(): Store {
+  if (g.__demoAccounts) return g.__demoAccounts;
+  const users = new Map<string, UserRecord>();
+  const byEmail = new Map<string, string>();
+  const { DEMO_EMAIL, DEMO_PASSWORD } = env();
+  if (DEMO_EMAIL && DEMO_PASSWORD) {
+    const id = "demo-user";
+    users.set(id, { user: { id, name: "Demo User", email: DEMO_EMAIL }, account: seed(), passwordHash: hashPassword(DEMO_PASSWORD) });
+    byEmail.set(DEMO_EMAIL.trim().toLowerCase(), id);
+  }
+  return (g.__demoAccounts = { users, byEmail, resets: new Map() });
 }
 
-const digest = (s: string) => createHash("sha256").update(s).digest();
+const byEmail = (email: string) => {
+  const id = store().byEmail.get(email.trim().toLowerCase());
+  return id ? store().users.get(id) : undefined;
+};
+function acct(userId: string) {
+  const record = store().users.get(userId);
+  if (!record) throw new Error("Unknown user");
+  return record.account;
+}
+
 const ok = (message: string): FormState => ({ ok: true, message });
 const fail = (message: string): FormState => ({ message });
 const short = () => randomUUID().slice(0, 6);
-const user = (): User => ({ id: USER_ID, name: store().account.profile.name, email: env().DEMO_EMAIL ?? "" });
-
-function passwordMatches(password: string) {
-  const expected = store().passwordHash ?? (env().DEMO_PASSWORD ? digest(env().DEMO_PASSWORD!) : null);
-  return !!expected && timingSafeEqual(digest(password), expected);
-}
 
 const wallet = { personal: "balance", b2b: "b2bBalance" } as const satisfies Record<Wallet, keyof Account>;
 
@@ -44,17 +64,52 @@ function invoice(a: Account, service: string, amount: number, pay: boolean) {
 
 export const mockBackend: Backend = {
   async verifyCredentials(email, password) {
-    const expected = env().DEMO_EMAIL;
-    const emailOk = !!expected && timingSafeEqual(digest(email.toLowerCase()), digest(expected.toLowerCase()));
-    return passwordMatches(password) && emailOk ? user() : null;
+    const record = byEmail(email);
+    return record && passwordMatches(record.passwordHash, password) ? record.user : null;
   },
-  async getUser(userId) { return userId === USER_ID ? user() : null; },
+  async signInDemo() {
+    const { DEMO_EMAIL } = env();
+    return (DEMO_EMAIL && byEmail(DEMO_EMAIL)?.user) || null;
+  },
+  async registerAccount({ name, email, mobile, password }) {
+    const key = email.trim().toLowerCase();
+    if (store().byEmail.has(key)) return { error: "An account with this email already exists. Sign in instead." };
+    const id = `usr-${short()}`;
+    const user: User = { id, name, email };
+    // Demo accounts share the sample workspace so every page has data to explore.
+    const account = seed({ name, billingEmail: email, mobile });
+    store().users.set(id, { user, account, passwordHash: hashPassword(password) });
+    store().byEmail.set(key, id);
+    return { user };
+  },
+  async requestPasswordReset(email) {
+    const record = byEmail(email);
+    if (!record) return { error: "No demo account uses that email. Create an account first." };
+    const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    store().resets.set(email.trim().toLowerCase(), { code, expires: Date.now() + 15 * 60_000 });
+    return { code };
+  },
+  async resetPassword(email, code, password) {
+    const key = email.trim().toLowerCase();
+    const record = byEmail(email);
+    const ticket = store().resets.get(key);
+    if (!record || !ticket || ticket.expires < Date.now() || ticket.code !== code) return fail("That code is not correct or has expired.");
+    record.passwordHash = hashPassword(password);
+    store().resets.delete(key);
+    return ok("Password updated. Sign in with your new password.");
+  },
+
+  async getUser(userId) { return store().users.get(userId)?.user ?? null; },
   async getAccount(userId) { return acct(userId); },
-  async checkPassword(userId, password) { acct(userId); return passwordMatches(password); },
+  async checkPassword(userId, password) {
+    const record = store().users.get(userId);
+    return !!record && passwordMatches(record.passwordHash, password);
+  },
   async changePassword(userId, current, next) {
-    acct(userId);
-    if (!passwordMatches(current)) return fail("The old password is incorrect.");
-    store().passwordHash = digest(next);
+    const record = store().users.get(userId);
+    if (!record) return fail("Unknown user.");
+    if (!passwordMatches(record.passwordHash, current)) return fail("The old password is incorrect.");
+    record.passwordHash = hashPassword(next);
     return ok("Password changed (demo: resets when the server restarts).");
   },
   async updateProfile(userId, data) { Object.assign(acct(userId).profile, data); return ok("Profile saved."); },

@@ -1,38 +1,91 @@
 import { notFound } from "next/navigation";
-import { Card, PageHeader, Status } from "@/components/ui";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { button, Card, PageHeader, Status } from "@/components/ui";
+import { StatTile } from "@/components/ui/card-parts";
+import { Icon, ICONS } from "@/components/ui/icon";
 import { PowerControls } from "@/features/services/power-controls";
 import { Sparkline } from "@/features/services/sparkline";
 import { date, money } from "@/lib/catalog";
 import { backend } from "@/server/backend";
 import { requireUser } from "@/server/dal";
 
+export const metadata: Metadata = { title: "Service details" };
+
+function Gauge({ label, note, value }: { label: string; note: string; value: number }) {
+  return (
+    <div className="flex items-center gap-4">
+      <div className="relative grid size-[4.5rem] shrink-0 place-items-center">
+        <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
+          <circle cx="18" cy="18" r="15" className="fill-none stroke-raise" strokeWidth="3.5" />
+          <circle cx="18" cy="18" r="15" pathLength={100} strokeDasharray={`${value} 100`} className="fill-none stroke-accent" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+        <span className="font-mono text-sm font-extrabold tabular-nums">{value}%</span>
+      </div>
+      <div className="min-w-0">
+        <p className="font-bold">{label}</p>
+        <p className="text-xs text-mut">{note}</p>
+      </div>
+    </div>
+  );
+}
+
 export default async function Page({ params }: PageProps<"/servers/[id]">) {
   const user = await requireUser();
   const { id } = await params;
   const service = (await backend().getAccount(user.id)).services.find((s) => s.id === id);
   if (!service) notFound();
-  const info = [["IP address", service.ip], ["Region", service.region], ["Processor", service.processor], ["Operating system", service.os], ["Billing", `${money(service.price)} ${service.cycle}`], ["Next due", date(service.nextDue)]];
+
+  const info = [
+    ["IP address", service.ip], ["Region", service.region], ["Processor", service.processor], ["Operating system", service.os],
+    ["Plan", service.plan], ["Billing", `${money(service.price)} ${service.cycle}`], ["Next due", date(service.nextDue)], ["Service ID", service.id],
+  ];
+  const cpu = service.cpu.at(-1) ?? 0;
+
   return (
     <>
-      <PageHeader title={service.hostname} note={`VPS - ${service.plan}`}><Status value={service.status} /></PageHeader>
-      <div className="stagger grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <h2 className="mb-3 text-lg font-bold">CPU <span className="text-mut">{service.cpu.at(-1)}%</span></h2>
-          <Sparkline values={service.cpu} className="h-48" />
-        </Card>
-        <Card className="space-y-5">
-          {([["Memory", service.ramUsed], ["Disk", service.diskUsed]] as const).map(([label, value]) => (
-            <div key={label}>
-              <p className="mb-2 flex justify-between text-sm"><span>{label}</span><span className="text-mut">{value}%</span></p>
-              <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="h-2 w-full overflow-hidden rounded-full bg-raise" aria-hidden><rect width={value} height="4" className="origin-left animate-grow fill-accent" /></svg>
+      <PageHeader eyebrow={`Service · VPS ${service.plan}`} title={service.hostname} note={`${service.region} · ${service.os} · next due ${date(service.nextDue)}`}>
+        <Status value={service.status} />
+        <Link href="/servers" className={button("ghost")}><Icon d={ICONS.arrowLeft} className="size-4" /> My Services</Link>
+      </PageHeader>
+
+      <div className="stagger mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <StatTile label="CPU load" value={`${cpu}%`} icon={ICONS.cpu} />
+        <StatTile label="Memory used" value={`${service.ramUsed}%`} icon={ICONS.server} tone="bg-sky/15 text-accent" />
+        <StatTile label="Disk used" value={`${service.diskUsed}%`} icon={ICONS.activity} tone="bg-warn/12 text-warn" />
+      </div>
+
+      <div className="stagger grid items-start gap-4 xl:grid-cols-12">
+        <Card className="xl:col-span-8">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold">CPU performance</h2>
+              <p className="mt-0.5 text-xs text-mut">Recent samples · latest {cpu}%</p>
             </div>
-          ))}
+            <span className="rounded-full bg-accent/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-accent">Live</span>
+          </div>
+          <Sparkline values={service.cpu} className="h-44" />
         </Card>
-        <Card className="lg:col-span-2">
+        <Card className="space-y-6 xl:col-span-4">
+          <h2 className="text-lg font-bold">Resources</h2>
+          <Gauge label="Memory" note="of assigned RAM" value={service.ramUsed} />
+          <Gauge label="Disk" note="of NVMe storage" value={service.diskUsed} />
+        </Card>
+        <Card className="xl:col-span-8">
           <h2 className="mb-3 text-lg font-bold">Details</h2>
-          <dl className="rows text-sm sm:grid-cols-2">{info.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl className="rows text-sm sm:grid-cols-2">
+            {info.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === "IP address" || k === "Service ID" ? "font-mono" : undefined}>{v}</dd></div>)}
+          </dl>
         </Card>
-        <Card><h2 className="mb-4 text-lg font-bold">Power</h2><PowerControls service={service} /></Card>
+        <Card className="xl:col-span-4">
+          <h2 className="mb-2 text-lg font-bold">Power controls</h2>
+          <p className="mb-5 text-sm text-mut">Start, reboot or stop this server. Changes apply instantly in demo mode.</p>
+          <PowerControls service={service} />
+          <div className="mt-6 rounded-2xl bg-raise p-3.5 text-xs text-mut">
+            <p className="flex items-center gap-2 font-bold text-fg"><Icon d={ICONS.terminal} className="size-4 text-accent" /> SSH access</p>
+            <p className="mt-2 break-all font-mono text-[13px]">ssh root@{service.ip}</p>
+          </div>
+        </Card>
       </div>
     </>
   );

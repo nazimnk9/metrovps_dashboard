@@ -13,7 +13,7 @@ const service = (id: string, hostname: string, ip: string, plan: string, price: 
   cycle: "monthly", status: "running", cpu: [22, 30, 28, 45, 40, 62, 55, 68, 59, 48], ramUsed: 58, diskUsed: 41, ...extra,
 });
 
-export function seed(): Account {
+export function seed(profile: Partial<Account["profile"]> = {}): Account {
   const invoices: Invoice[] = [
     { id: "MV100112", service: "VPS - 203.0.113.71", date: ago(1), due: ahead(6), amount: 2000, status: "unpaid" },
     { id: "MV100108", service: "VPS - 203.0.113.69", date: ago(3), due: ahead(4), amount: 800, status: "paid", b2b: true },
@@ -37,7 +37,7 @@ export function seed(): Account {
   }).reverse();
 
   return {
-    profile: { name: "Demo User", company: "Demo Company Ltd.", billingEmail: "", abuseEmail: "", referredBy: "Not referred", mobile: "+8801700000000", address: "House 1, Road 1", city: "Dhaka", country: "Bangladesh" },
+    profile: { name: "Demo User", company: "Demo Company Ltd.", billingEmail: "", abuseEmail: "", referredBy: "Not referred", mobile: "+8801700000000", address: "House 1, Road 1", city: "Dhaka", country: "Bangladesh", ...profile },
     preferences: { invoices: true, renewals: true, tickets: true, offers: false },
     balance: 1500, b2bBalance: balance, autoApplyCredit: false,
     services: [

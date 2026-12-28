@@ -25,3 +25,12 @@ export const registerSchema = z
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
 
 export const emailSchema = z.object({ email: z.email("Enter a valid email").max(320) });
+
+export const resetSchema = z
+  .object({
+    email: z.email("Enter a valid email").max(320),
+    code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+    password: newPassword,
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });

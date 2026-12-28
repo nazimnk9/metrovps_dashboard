@@ -19,7 +19,8 @@ Sign in with `DEMO_EMAIL` / `DEMO_PASSWORD` from `.env.local`.
 
 | Group | Pages |
 |---|---|
-| Dashboard | balance, stats, action needed, monthly spending, renewals, account health |
+| Auth | sign in (with 2FA step and one-click demo sign-in), create account, reset password (6-digit code shown on screen in demo mode) |
+| Dashboard | balance, stats, fleet health, action needed, monthly spending, renewals, account health |
 | B2B | reseller pricing, API key and IP whitelist, ledger, credit transfer |
 | Domain | .bd registration with document upload, my domains, DNS zones and records |
 | Service | order a VPS, my services (power controls), IPs and reverse DNS |
@@ -28,7 +29,10 @@ Sign in with `DEMO_EMAIL` / `DEMO_PASSWORD` from `.env.local`.
 | Support | open ticket, ticket list, replies |
 | Account | profile, information, email preferences, change password |
 
-Demo behaviour: data lives in memory and resets when the server restarts (including a changed password and 2FA).
+Demo behaviour: accounts, sessions' data, changed passwords and 2FA live in memory and reset when the server restarts.
+Registering creates a real account in the mock store (hashed with scrypt) and signs you in; new accounts share the
+sample workspace so every page has data. "Try the demo account" signs in as `DEMO_EMAIL` directly while `ALLOW_DEMO=true`.
+Password reset generates a 6-digit code that the page shows instead of emailing it.
 Uploads are checked for type and size, then discarded. Passkeys are list entries only (no WebAuthn).
 Coupon `DEMO10` is made up. Domain price, OS versions, application list, the SSH Keys page and the profile
 "Information" and "Email Preferences" fields are assumptions to confirm against the real system.
@@ -60,8 +64,9 @@ Data flow: page or action → `requireUser()` → `backend()` → adapter.
 
 1. Implement `Backend` (`src/server/backend/types.ts`) against the real API, add it to `BACKEND` in `server/env.ts`
    and select it in `backend/index.ts`. Every method must enforce ownership. Set `ALLOW_DEMO=false`.
-2. Add what needs the real backend: registration, password reset, passkey sign-in, captcha (Turnstile; add it to the CSP),
-   real payment gateway.
+2. Add what needs the real backend: email delivery for the reset code (and remove the on-screen demo code), passkey
+   sign-in (WebAuthn), captcha (Turnstile; add it to the CSP), real payment gateway. `registerAccount` and
+   `requestPasswordReset`/`resetPassword` in `Backend` are the hooks for your account service.
 3. Confirm plans, prices and lists in `src/lib/catalog.ts`. Commission rates and money rules must come from the backend.
    Scan and store uploads safely. Keep TOTP secrets encrypted and add recovery codes.
 4. Sessions are stateless: signing out clears the browser cookie but cannot revoke a copied one. Use the backend's

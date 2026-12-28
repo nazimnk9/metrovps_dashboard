@@ -36,4 +36,8 @@ export interface Account {
   twoFactor: { enabled: boolean; secret: string };
 }
 
-export interface FormState { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined>; secret?: string; needCode?: boolean }
+export interface FormState {
+  ok?: boolean; message?: string; errors?: Record<string, string[] | undefined>; secret?: string; needCode?: boolean;
+  /** Demo only: the reset code the real backend would email. */
+  resetEmail?: string; resetCode?: string;
+}
