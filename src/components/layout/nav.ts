@@ -13,13 +13,27 @@ const I = {
 };
 
 export const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: "Workspace", items: [item("/overview", "Dashboard", I.home)] },
-  { title: "B2B", items: [item("/b2b", "B2B Dashboard", I.briefcase), item("/b2b/api", "B2B API", I.key), item("/b2b/ledger", "B2B Ledger", I.list), item("/b2b/transfer", "Transfer Credit", I.swap)] },
-  { title: "Domain", items: [item("/domains/register", "Domain Registration", I.globe), item("/domains", "My Domains", I.rocket), item("/dns", "DNS Management", I.server)] },
-  { title: "Service", items: [item("/deploy", "Order New Service", I.plus), item("/servers", "My Services", I.server), item("/ips", "Manage IPs", I.network)] },
-  { title: "Security", items: [item("/security/2fa", "Two-Factor Auth", I.shield), item("/security/ssh-keys", "SSH Keys", I.key), item("/security/passkeys", "Passkeys", I.finger)] },
-  { title: "Billing", items: [item("/billing/add-funds", "Add Funds", I.card), item("/billing", "Invoices", I.file)] },
-  { title: "Support", items: [item("/support/new", "Open Ticket", I.chat), item("/support", "My Tickets", I.ticket)] },
+  { title: "Overview", items: [item("/overview", "Dashboard", I.home)] },
+  {
+    title: "Services",
+    items: [item("/servers", "My Services", I.server), item("/deploy", "Order New Service", I.plus), item("/ips", "Manage IPs", I.network)],
+  },
+  {
+    title: "Domains & DNS",
+    items: [item("/domains", "My Domains", I.rocket), item("/domains/register", "Domain Registration", I.globe), item("/dns", "DNS Management", I.server)],
+  },
+  {
+    title: "Billing",
+    items: [
+      item("/billing", "Invoices", I.file), item("/billing/add-funds", "Add Funds", I.card),
+      item("/b2b", "B2B Dashboard", I.briefcase), item("/b2b/ledger", "B2B Ledger", I.list), item("/b2b/transfer", "Transfer Credit", I.swap), item("/b2b/api", "B2B API", I.key),
+    ],
+  },
+  {
+    title: "Security",
+    items: [item("/security/2fa", "Two-Factor Auth", I.shield), item("/security/ssh-keys", "SSH Keys", I.key), item("/security/passkeys", "Passkeys", I.finger)],
+  },
+  { title: "Support", items: [item("/support", "My Tickets", I.ticket), item("/support/new", "Open Ticket", I.chat)] },
   { title: "Account", items: [item("/settings", "My Profile", I.user), item("/settings/password", "Change Password", I.lock)] },
 ];
 export const NAV = GROUPS.flatMap((g) => g.items);

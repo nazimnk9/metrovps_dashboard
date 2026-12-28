@@ -39,27 +39,27 @@ export default async function Page() {
       ) : (
         <div className="stagger grid items-start gap-4 xl:grid-cols-2">
           <Card className="space-y-5">
-            <h2 className="text-lg font-bold">Setup instructions</h2>
+            <h2 className="text-base font-semibold">Setup instructions</h2>
             <ol className="space-y-4">
               {STEPS.map(([title, text], i) => (
                 <li key={title} className="flex gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-brand-sky font-mono text-xs font-bold text-white">{i + 1}</span>
-                  <span><b className="block">{title}</b><span className="text-sm text-mut">{text}</span></span>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-raise font-mono text-[11px] font-semibold text-mut">{i + 1}</span>
+                  <span><b className="block text-sm font-medium">{title}</b><span className="text-sm text-mut">{text}</span></span>
                 </li>
               ))}
             </ol>
-            <div className="rounded-2xl border border-accent/25 bg-accent/5 p-4">
-              <p className="text-sm font-bold text-accent">Can&apos;t scan? Enter this key manually</p>
+            <div className="rounded-lg border border-line bg-raise p-4">
+              <p className="text-sm font-medium">Can&apos;t scan? Enter this key manually</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <code className="min-w-0 flex-1 break-all rounded-xl bg-panel px-3 py-2 font-mono text-sm ring-1 ring-line">{secret}</code>
+                <code className="min-w-0 flex-1 break-all rounded-md border border-line bg-panel px-3 py-2 font-mono text-sm">{secret}</code>
                 <CopyButton value={secret} />
               </div>
             </div>
-            <p className="flex items-start gap-2.5 rounded-2xl border border-warn/25 bg-warn/8 p-3 text-sm"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-warn/15 text-[11px] font-bold text-warn">!</span>Keep the key somewhere safe. Contact support if you lose access to your authenticator.</p>
+            <p className="flex items-start gap-2.5 rounded-lg border border-warn/25 bg-warn/5 p-3 text-sm"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-warn/10 text-[11px] font-semibold text-warn">!</span>Keep the key somewhere safe. Contact support if you lose access to your authenticator.</p>
           </Card>
           <Card className="text-center">
-            <h2 className="mb-3 text-lg font-bold">Scan QR code</h2>
-            <img src={qr} alt="QR code for your authenticator app" width={220} height={220} className="mx-auto mb-5 animate-pop rounded-2xl bg-white p-3 shadow-soft ring-1 ring-line" />
+            <h2 className="mb-3 text-base font-semibold">Scan QR code</h2>
+            <img src={qr} alt="QR code for your authenticator app" width={220} height={220} className="mx-auto mb-5 rounded-lg border border-line bg-white p-3" />
             <div className="text-left">{code}</div>
           </Card>
         </div>

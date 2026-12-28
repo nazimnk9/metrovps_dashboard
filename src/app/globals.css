@@ -6,158 +6,113 @@
   @media (48rem <= width < 64rem) { &:where([data-side="auto"] *) { @slot; } }
 }
 
-/* MetroVPS "Signal": calm slate surfaces, electric brand blue marks what you can act on. */
+/* MetroVPS console: flat surfaces, hairline borders, one blue accent.
+   Colour is reserved for status and primary actions; everything else is neutral. */
 :root {
-  --bg: #edf2fb; --panel: #ffffff; --raise: #f1f6fd; --line: #d6e1f2;
-  --fg: #091124; --mut: #51607c;
-  --accent: #0061ff; --accent-fg: #ffffff; --sky: #00b2ff;
-  --ok: #08875b; --warn: #9a5b00; --bad: #cf2f3f;
-  --ink: #050b18;
-  --grid: rgb(11 42 105 / .055);
-  --shadow: 0 1px 2px rgb(9 24 60 / .04), 0 20px 44px -28px rgb(6 44 120 / .42);
-  --glass-a: rgb(255 255 255 / .94); --glass-b: rgb(247 250 255 / .85);
-  --lift: 0 2px 4px rgb(9 24 60 / .05), 0 24px 48px -22px rgb(0 76 190 / .36);
-  --sheen: rgb(255 255 255 / .7);
-  --wash-1: rgb(0 97 255 / .15); --wash-2: rgb(0 178 255 / .13);
+  --bg: #f4f5f7; --panel: #ffffff; --raise: #f7f8fa;
+  --line: #e2e5ea; --line-strong: #c9cfd8;
+  --fg: #101722; --mut: #5b6675;
+  --accent: #0b5cd5; --accent-fg: #ffffff;
+  --ok: #157a55; --warn: #93600a; --bad: #c23030;
+  --ink: #0f172a; --ink-fg: #ffffff;
+  --shadow: 0 1px 2px rgb(16 23 34 / .05);
+  --lift: 0 12px 32px -16px rgb(16 23 34 / .28);
 }
 :root.dark {
-  --bg: #050b18; --panel: #0b1528; --raise: #101d37; --line: #1d2c4c;
-  --fg: #eef3fd; --mut: #93a5c4;
-  --accent: #4b93ff; --accent-fg: #ffffff; --sky: #3ac8ff;
-  --ok: #3ddc97; --warn: #f7b955; --bad: #ff7079;
-  --grid: rgb(120 170 255 / .06);
-  --shadow: 0 1px 0 rgb(255 255 255 / .03) inset, 0 26px 54px -32px rgb(0 0 0 / .92);
-  --glass-a: rgb(14 28 55 / .9); --glass-b: rgb(8 19 40 / .78);
-  --lift: 0 0 0 1px rgb(75 147 255 / .18), 0 26px 52px -24px rgb(0 0 0 / .88);
-  --sheen: rgb(140 190 255 / .1);
-  --wash-1: rgb(47 120 255 / .2); --wash-2: rgb(0 150 255 / .12);
+  --bg: #0b0e13; --panel: #11151c; --raise: #161b23;
+  --line: #222933; --line-strong: #35404f;
+  --fg: #e8ecf2; --mut: #8e99aa;
+  --accent: #2f6ee5; --accent-fg: #ffffff;
+  --ok: #3fc48f; --warn: #dda23e; --bad: #ee7070;
+  --ink: #0a0e14; --ink-fg: #eef2f8;
+  --shadow: 0 1px 2px rgb(0 0 0 / .35);
+  --lift: 0 14px 34px -14px rgb(0 0 0 / .7);
 }
 
 @theme inline {
-  --color-bg: var(--bg); --color-panel: var(--panel); --color-raise: var(--raise); --color-line: var(--line);
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-raise: var(--raise);
+  --color-line: var(--line); --color-line-strong: var(--line-strong);
   --color-fg: var(--fg); --color-mut: var(--mut); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg);
-  --color-sky: var(--sky); --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
-  --color-ink: var(--ink);
-  --color-brand-sky: #00b2ff; --color-brand: #0061ff; --color-signal: #35d39a;
+  --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
+  --color-ink: var(--ink); --color-ink-fg: var(--ink-fg);
+  --color-sky: var(--accent); --color-brand: var(--accent); --color-brand-sky: var(--accent); --color-signal: var(--ok);
   --shadow-soft: var(--shadow); --shadow-lift: var(--lift);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-taka: var(--font-bn), ui-sans-serif, system-ui, sans-serif;
-  --animate-rise: rise .6s cubic-bezier(.16, 1, .3, 1) backwards;
-  --animate-pop: pop .32s cubic-bezier(.16, 1, .3, 1) backwards;
-  --animate-slide: slide .45s cubic-bezier(.16, 1, .3, 1);
-  --animate-toast: toast .45s cubic-bezier(.16, 1, .3, 1) backwards;
+  --animate-rise: rise .28s ease-out backwards;
+  --animate-pop: pop .2s ease-out backwards;
+  --animate-slide: slide .24s ease-out;
+  --animate-toast: toast .28s ease-out backwards;
   --animate-timer: timer 4s linear forwards;
-  --animate-draw: draw 1.4s cubic-bezier(.16, 1, .3, 1) both;
-  --animate-grow: grow .9s cubic-bezier(.16, 1, .3, 1) both;
-  --animate-grow-y: grow-y .9s cubic-bezier(.16, 1, .3, 1) both;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-shine: shine 4s linear infinite;
-  --animate-shimmer: shimmer 2.4s linear infinite;
-  --animate-shake: shake .45s cubic-bezier(.36, .07, .19, .97);
-  --animate-sweep: sweep 3.8s cubic-bezier(.4, 0, .2, 1) infinite;
-  --animate-blink: blink 1.1s steps(2, start) infinite;
-  --animate-halo: halo 2.6s ease-out infinite;
+  --animate-draw: draw .9s ease-out both;
+  --animate-grow: grow .6s ease-out both;
+  --animate-grow-y: grow-y .6s ease-out both;
+  --animate-shake: shake .4s cubic-bezier(.36, .07, .19, .97);
 }
 
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes pop { from { opacity: 0; transform: scale(.96) translateY(4px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(2px) scale(.99); } }
 @keyframes slide { from { transform: translateX(100%); } }
-@keyframes toast { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@keyframes toast { from { opacity: 0; transform: translateY(10px); } }
 @keyframes timer { to { transform: scaleX(0); } }
 @keyframes draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
-@keyframes float { 50% { transform: translateY(-8px); } }
-@keyframes shine { to { background-position: 200% center; } }
-@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-3px); } 40%, 60% { transform: translateX(3px); } }
-@keyframes sweep { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(230%); } }
-@keyframes blink { 50% { opacity: 0; } }
-@keyframes halo { 0% { transform: scale(.55); opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }
 
-/* Small text stays a little larger than the Tailwind default, without scaling the layout. */
-@theme { --text-xs: .8rem; --text-xs--line-height: 1.15rem; --text-sm: .875rem; --text-sm--line-height: 1.35rem; }
+/* Smaller corner radii everywhere, and small text stays readable without scaling the layout. */
+@theme {
+  --radius-lg: .5rem; --radius-xl: .625rem; --radius-2xl: .75rem; --radius-3xl: .875rem;
+  --text-xs: .8125rem; --text-xs--line-height: 1.15rem; --text-sm: .875rem; --text-sm--line-height: 1.4rem;
+}
 
 @layer base {
-  /* Nothing may push a card wider than it is. */
-  .glass, .glass :where(div, ul, li, dl, p, span, form, label) { min-width: 0; }
-  .glass { overflow-wrap: anywhere; }
   html { color-scheme: light; }
   html.dark { color-scheme: dark; }
   html, body { min-height: 100%; }
   body { @apply bg-bg text-fg font-sans antialiased; }
   h1, h2, h3 { @apply tracking-tight; }
-  ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 32%, transparent) transparent; }
+  ::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   button, select, summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
-/* Frosted surface used by cards and navigation. */
+/* Flat card surface. */
 @utility glass {
-  background-image: linear-gradient(155deg, var(--glass-a), var(--glass-b));
-  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
-  box-shadow: inset 0 1px 0 var(--sheen), var(--shadow);
-  backdrop-filter: blur(22px) saturate(155%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
 }
 
-/* Card that answers the pointer (see components/layout/spotlight.tsx). */
+/* Interactive card: a slightly stronger border on hover, nothing moving. */
 @utility spot {
-  position: relative; isolation: isolate;
-  transition: transform .35s cubic-bezier(.16, 1, .3, 1), border-color .3s, box-shadow .3s;
-  &::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity .3s;
-    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%);
-  }
-  &:hover { border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); box-shadow: var(--lift); }
-  &:hover::before { opacity: 1; }
+  transition: border-color .15s ease;
+  &:hover { border-color: var(--line-strong); }
 }
 
 @utility stagger {
-  & > * { animation: var(--animate-rise); }
-  & > :nth-child(2) { animation-delay: .055s; }
-  & > :nth-child(3) { animation-delay: .11s; }
-  & > :nth-child(4) { animation-delay: .165s; }
-  & > :nth-child(5) { animation-delay: .22s; }
-  & > :nth-child(6) { animation-delay: .275s; }
-  & > :nth-child(n+7) { animation-delay: .33s; }
+  & > * { animation: rise .28s ease-out backwards; }
 }
 
 @utility brand-hero {
-  background-image: linear-gradient(118deg, #04122b 0%, #003ba8 44%, #0061ff 72%, #00b2ff 100%);
+  background: var(--ink);
+  color: var(--ink-fg);
 }
 
 /* Hairline grid for dark brand surfaces. */
 @utility hero-grid {
   background-image:
-    linear-gradient(to right, rgb(255 255 255 / .07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / .07) 1px, transparent 1px);
-  background-size: 34px 34px;
-}
-
-/* Two soft light washes that sit behind the whole console. */
-@utility ambient-wash {
-  background-image:
-    radial-gradient(ellipse 58% 42% at 50% -10%, var(--wash-1), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 98% 102%, var(--wash-2), transparent 70%);
+    linear-gradient(to right, rgb(255 255 255 / .05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .05) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 @utility text-gradient {
-  background-image: linear-gradient(100deg, var(--accent), var(--sky) 52%, var(--accent));
-  background-size: 200% auto;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shine 6s linear infinite;
-}
-
-/* Technical grid behind page content. Fades out toward the bottom. */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, #000 25%, transparent 82%);
+  color: var(--accent);
 }
 
 @utility no-scrollbar {
@@ -167,46 +122,38 @@
 
 /* Every text field, textarea and dropdown button. */
 @utility field {
-  width: 100%; min-height: 3rem; border-radius: .95rem; border: 1.5px solid var(--line); background: var(--panel);
-  padding: .5rem .9rem; font-size: .9rem; font-weight: 500; outline: none;
-  transition: border-color .25s, box-shadow .25s, background-color .25s;
-  &::placeholder { color: color-mix(in srgb, var(--mut) 68%, transparent); font-weight: 500; }
-  &:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-  &:focus, &.field-open { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent), 0 14px 30px -18px var(--accent); }
+  width: 100%; min-height: 2.5rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--panel);
+  padding: .375rem .75rem; font-size: .875rem; font-weight: 400; color: var(--fg); outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  &::placeholder { color: color-mix(in srgb, var(--mut) 72%, transparent); }
+  &:hover { border-color: var(--line-strong); }
+  &:focus, &.field-open { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
   &[aria-invalid="true"] { border-color: var(--bad); }
-  &[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 16%, transparent); }
+  &[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 16%, transparent); }
   &[readonly] { background: var(--raise); }
   &:disabled { opacity: .6; }
 }
 
-/* Label and value pairs shown as separate rows. */
+/* Label and value pairs shown as rows with hairline dividers. */
 @utility rows {
-  display: grid; gap: .45rem;
-  & > div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: .9rem; background: var(--raise); padding: .62rem .85rem; }
-  & dt { color: var(--mut); font-weight: 500; }
-  & dd { min-width: 0; text-align: right; font-weight: 800; overflow-wrap: anywhere; }
+  display: grid; column-gap: 1.5rem;
+  & > div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--line); padding: .625rem 0; }
+  & > div:last-child { border-bottom: 0; }
+  & dt { color: var(--mut); font-weight: 400; }
+  & dd { min-width: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
 }
 
-@layer base {
-  main .glass h2::before {
-    content: ""; display: inline-block; width: .3rem; height: .95em; margin-right: .55rem; vertical-align: -.1em;
-    border-radius: 9px; background: linear-gradient(var(--sky), var(--accent));
-  }
-  /* Lift the card that has an open dropdown above its neighbours. */
-  :where(.glass):has([role="combobox"][aria-expanded="true"]) { position: relative; z-index: 30; }
-}
+/* Lift the card that has an open dropdown above its neighbours. */
+:where(.glass):has([role="combobox"][aria-expanded="true"]) { position: relative; z-index: 30; }
 
-/* Content dissolves before it reaches the top bar. The fade is as tall as the top padding. */
-@utility scroll-fade {
-  mask-image: linear-gradient(to bottom, transparent, #000 1.5rem);
-}
+/* Card headings share one weight so every panel across the console reads the same. */
+.glass { min-width: 0; }
+.glass h2, .glass h3 { font-weight: 600; }
 
-/* Decorative motion that runs inside SVG artwork. */
 @utility hud {
-  font-family: var(--font-mono); letter-spacing: .14em; text-transform: uppercase;
+  font-family: var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .packet { display: none; }
 }

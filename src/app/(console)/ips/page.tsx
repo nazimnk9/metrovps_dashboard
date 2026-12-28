@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Manage IPs" };
 export default async function Page() {
   const user = await requireUser();
   const { ips } = await backend().getAccount(user.id);
-  const link = "rounded-lg border border-line bg-panel px-2.5 py-1 text-xs font-bold transition hover:-translate-y-0.5 hover:border-accent hover:text-accent";
+  const link = "rounded-lg border border-line bg-panel px-2.5 py-1 text-xs font-medium transition-colors hover:border-line-strong hover:text-accent";
   return (
     <>
       <PageHeader eyebrow="Services" title="Manage IPs" note="Set reverse DNS (PTR) for your addresses and verify them with third-party tools." />

@@ -24,24 +24,24 @@ export function DataTable({ columns, rows, empty = "No data available in table" 
   const pages = Math.max(1, Math.ceil(found.length / size));
   const current = Math.min(page, pages - 1);
   const shown = found.slice(current * size, (current + 1) * size);
-  const pager = "inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-panel px-3 text-sm font-semibold transition hover:border-accent/60 hover:text-accent disabled:pointer-events-none disabled:opacity-40";
+  const pager = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-sm font-medium transition-colors hover:border-line-strong hover:text-fg disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <div className="@container">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <div className="flex items-center gap-2 font-semibold text-mut">Show
+        <div className="flex items-center gap-2 text-mut">Show
           <span className="block w-20"><Select small label="Entries per page" value={String(size)} options={["10", "25", "50"]} onChange={(v) => { setSize(Number(v)); setPage(0); }} /></span>entries
         </div>
-        <div className="w-full sm:w-72"><Input name="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder="Search…" aria-label="Search table" /></div>
+        <div className="w-full sm:w-64"><Input name="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder="Search…" aria-label="Search table" /></div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="@max-3xl:hidden">
-            <tr className="border-b-2 border-line/80">
+            <tr className="border-b border-line">
               {columns.map((c, i) => (
-                <th key={c} className="whitespace-nowrap px-3 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-mut" aria-sort={order?.column === i ? (order.dir === 1 ? "ascending" : "descending") : "none"}>
-                  <button onClick={() => setOrder({ column: i, dir: order?.column === i && order.dir === 1 ? -1 : 1 })} className="group flex items-center gap-1.5 transition hover:text-accent">
-                    {c}<span className={cx("text-xs transition", order?.column === i ? "text-accent" : "opacity-30 group-hover:opacity-70")}>{order?.column === i ? (order.dir === 1 ? "↑" : "↓") : "↕"}</span>
+                <th key={c} className="whitespace-nowrap px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-mut" aria-sort={order?.column === i ? (order.dir === 1 ? "ascending" : "descending") : "none"}>
+                  <button onClick={() => setOrder({ column: i, dir: order?.column === i && order.dir === 1 ? -1 : 1 })} className="group flex items-center gap-1.5 transition-colors hover:text-fg">
+                    {c}<span className={cx("text-xs transition-opacity", order?.column === i ? "text-accent" : "opacity-30 group-hover:opacity-70")}>{order?.column === i ? (order.dir === 1 ? "↑" : "↓") : "↕"}</span>
                   </button>
                 </th>
               ))}
@@ -49,10 +49,10 @@ export function DataTable({ columns, rows, empty = "No data available in table" 
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.key} className="border-b border-line/70 transition-colors duration-200 last:border-0 hover:bg-accent/5 @max-3xl:mb-3 @max-3xl:block @max-3xl:rounded-2xl @max-3xl:border @max-3xl:bg-panel/60 @max-3xl:p-3">
+              <tr key={r.key} className="border-b border-line transition-colors last:border-0 hover:bg-raise @max-3xl:mb-3 @max-3xl:block @max-3xl:rounded-lg @max-3xl:border @max-3xl:bg-panel @max-3xl:p-3">
                 {r.cells.map((cell, i) => (
-                  <td key={i} className="px-3 py-3.5 align-middle @max-3xl:flex @max-3xl:items-center @max-3xl:justify-between @max-3xl:gap-4 @max-3xl:px-1 @max-3xl:py-1.5 @3xl:text-left">
-                    <span className="shrink-0 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-mut @3xl:hidden">{columns[i]}</span>
+                  <td key={i} className="px-3 py-3 align-middle @max-3xl:flex @max-3xl:items-center @max-3xl:justify-between @max-3xl:gap-4 @max-3xl:px-1 @max-3xl:py-1.5 @3xl:text-left">
+                    <span className="shrink-0 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-mut @3xl:hidden">{columns[i]}</span>
                     <div className="min-w-0 break-words text-right @3xl:text-left">{typeof cell === "string" ? <span className="@3xl:whitespace-nowrap">{cell}</span> : cell}</div>
                   </td>
                 ))}
@@ -63,15 +63,15 @@ export function DataTable({ columns, rows, empty = "No data available in table" 
       </div>
       {!shown.length && (
         <p className="flex flex-col items-center gap-2 py-10 text-center text-sm text-mut">
-          <span className="grid size-11 place-items-center rounded-2xl bg-raise text-mut"><Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" /></span>
+          <span className="grid size-10 place-items-center rounded-lg bg-raise text-mut"><Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" className="size-[18px]" /></span>
           {empty}
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-mut">
-        <p>Showing <b className="text-fg">{found.length ? current * size + 1 : 0}</b> to <b className="text-fg">{current * size + shown.length}</b> of <b className="text-fg">{found.length}</b> entries</p>
+        <p>Showing <b className="font-semibold text-fg">{found.length ? current * size + 1 : 0}</b> to <b className="font-semibold text-fg">{current * size + shown.length}</b> of <b className="font-semibold text-fg">{found.length}</b> entries</p>
         <div className="flex items-center gap-2">
           <button className={pager} disabled={!current} onClick={() => setPage(current - 1)}>Previous</button>
-          <span className="min-w-14 rounded-xl bg-raise px-2.5 py-1.5 text-center font-mono text-xs font-semibold text-fg">{current + 1} / {pages}</span>
+          <span className="min-w-14 rounded-lg border border-line bg-raise px-2.5 py-1 text-center font-mono text-xs text-mut">{current + 1} / {pages}</span>
           <button className={pager} disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>Next</button>
         </div>
       </div>

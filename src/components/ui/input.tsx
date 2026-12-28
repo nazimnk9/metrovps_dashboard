@@ -25,15 +25,15 @@ function iconFor(name: string, type: string) {
   return PATHS.text;
 }
 
-/** Text input with a leading tile that fills with brand color on focus. Amount fields get the taka sign. */
+/** Text input with a muted leading icon. Amount fields get the taka sign. */
 export function Input({ taka, plain, className, ...props }: React.ComponentProps<"input"> & { taka?: boolean; plain?: boolean }) {
   if (plain) return <input {...props} className={cx("field", className)} />;
   return (
     <span className="group relative block">
-      <span aria-hidden className="pointer-events-none absolute left-2 top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-[.7rem] bg-accent/10 text-accent transition duration-300 group-focus-within:bg-accent group-focus-within:text-accent-fg group-focus-within:shadow-[0_8px_18px_-8px_var(--accent)]">
-        {taka ? <span className="font-taka text-2xl font-bold leading-none">৳</span> : <Icon d={iconFor(props.name ?? "", props.type ?? "text")} className="size-4" />}
+      <span aria-hidden className="pointer-events-none absolute left-2 top-1/2 z-10 grid size-7 -translate-y-1/2 place-items-center rounded-md bg-raise text-mut transition-colors group-focus-within:text-accent">
+        {taka ? <span className="font-taka text-xl font-bold leading-none">৳</span> : <Icon d={iconFor(props.name ?? "", props.type ?? "text")} className="size-4" />}
       </span>
-      <input {...props} className={cx("field pl-12!", taka && "text-xl font-extrabold tabular-nums", className)} />
+      <input {...props} className={cx("field pl-11!", taka && "text-lg font-semibold tabular-nums", className)} />
     </span>
   );
 }
@@ -49,13 +49,13 @@ export function FileDrop({ name, accept }: { name: string; accept?: string }) {
     return () => form?.removeEventListener("reset", reset);
   }, []);
   return (
-    <span className={cx("relative flex items-center gap-4 rounded-2xl border-2 border-dashed p-4 transition duration-300 hover:border-accent hover:bg-accent/5 has-focus-visible:ring-4 has-focus-visible:ring-accent/25", file ? "border-ok bg-ok/5" : "border-accent/30")}>
-      <span className={cx("grid size-11 shrink-0 place-items-center rounded-2xl transition", file ? "bg-ok/15 text-ok" : "bg-accent/10 text-accent")}>
-        <Icon d={file ? "M5 12l5 5L19 7" : "M12 16V4M7 9l5-5 5 5M4 20h16"} />
+    <span className={cx("relative flex items-center gap-4 rounded-lg border border-dashed p-4 transition-colors hover:border-accent has-focus-visible:ring-2 has-focus-visible:ring-accent", file ? "border-ok bg-ok/5" : "border-line-strong bg-raise")}>
+      <span className={cx("grid size-10 shrink-0 place-items-center rounded-lg", file ? "bg-ok/10 text-ok" : "bg-panel text-mut")}>
+        <Icon d={file ? "M5 12l5 5L19 7" : "M12 16V4M7 9l5-5 5 5M4 20h16"} className="size-[18px]" />
       </span>
       <span className="min-w-0">
-        <span className="block truncate font-bold">{file || "Drop a file here"}</span>
-        <span className="block text-xs font-medium text-mut">{file ? "Click to choose another" : "or click to browse"}</span>
+        <span className="block truncate font-medium">{file || "Drop a file here"}</span>
+        <span className="block text-xs font-normal text-mut">{file ? "Click to choose another" : "or click to browse"}</span>
       </span>
       <input ref={input} type="file" name={name} accept={accept} onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="absolute inset-0 cursor-pointer opacity-0" />
     </span>

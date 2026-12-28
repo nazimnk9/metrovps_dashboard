@@ -14,11 +14,12 @@ export function Tabs({ tabs }: { tabs: { label: string; content: React.ReactNode
   }
   return (
     <>
-      <div role="tablist" className="glass mb-4 inline-flex max-w-full flex-wrap gap-1 rounded-2xl p-1.5">
+      <div role="tablist" className="no-scrollbar mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((t, i) => (
           <button key={t.label} ref={(el) => { refs.current[i] = el; }} id={`tab-${i}`} type="button" role="tab" aria-selected={i === active} aria-controls={`panel-${i}`} tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)} onKeyDown={(e) => onKey(e, i)}
-            className={cx("rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200", i === active ? "bg-linear-to-r from-brand to-brand-sky text-white shadow-[0_10px_20px_-10px_#0061ff]" : "text-mut hover:text-accent")}>
+            className={cx("whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors",
+              i === active ? "border-accent text-fg" : "border-transparent text-mut hover:text-fg")}>
             {t.label}
           </button>
         ))}
