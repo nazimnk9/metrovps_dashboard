@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { cx } from ".";
 import { Icon, ICONS } from "./icon";
@@ -66,7 +67,7 @@ export function Select({ name, value, defaultValue, onChange, options, label, la
             <Icon d={icon} className="size-4" />
           </span>
         )}
-        <span className="min-w-0 flex-1 truncate text-left font-medium">{list[selected]?.label}</span>
+        <span className="min-w-0 flex-1 truncate text-left font-medium"><T>{list[selected]?.label}</T></span>
         <Icon d={ICONS.chevron} className={cx("size-4 text-mut transition-transform duration-200", open ? "-rotate-90" : "rotate-90")} />
       </button>
       {open && (
@@ -76,7 +77,7 @@ export function Select({ name, value, defaultValue, onChange, options, label, la
               onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => pick(i)}
               className={cx("flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors",
                 i === active && i !== selected && "bg-raise", i === selected && "bg-accent/10 font-semibold text-accent")}>
-              {o.label}{i === selected && <Icon d={ICONS.check} className="size-4" />}
+              <T>{o.label}</T>{i === selected && <Icon d={ICONS.check} className="size-4" />}
             </li>
           ))}
         </ul>

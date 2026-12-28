@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import { Taka } from "@/components/ui/taka";
 import { BalanceCard } from "@/components/ui/card-parts";
 import type { Metadata } from "next";
@@ -17,14 +18,13 @@ export default async function Page() {
   return (
     <>
       <PageHeader eyebrow="B2B" title="B2B Ledger" note="Your B2B balance and transaction history.">
-        <a href="/api/export/ledger" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> Export CSV</a>
-        <Link href="/b2b" className={button("ghost")}><Icon d={ICONS.arrowLeft} className="size-4" /> Back to B2B Dashboard</Link>
+        <a href="/api/export/ledger" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> <T>Export CSV</T></a>
+        <Link href="/b2b" className={button("ghost")}><Icon d={ICONS.arrowLeft} className="size-4" /> <T>Back to B2B Dashboard</T></Link>
       </PageHeader>
       <BalanceCard solid className="mb-4 animate-rise" label="B2B Balance" value={data.b2bBalance} />
-      <Card className="animate-rise">
-        <h2 className="mb-3 text-base font-bold">Transaction History</h2>
-        <DataTable columns={["Date", "Type", "Amount", "Balance After", "Reference", "Description"]} rows={data.ledger.map((l) => ({
-          key: l.id, search: `${l.reference} ${l.description} ${l.type}`, sort: [l.at, l.type, l.amount, l.balance, l.reference, l.description],
+      <Card title="Transaction history">
+        <DataTable name="b2b-ledger" columns={["Date", "Type", "Amount", "Balance After", "Reference", "Description"]} rows={data.ledger.map((l) => ({
+          key: l.id, tag: l.type, search: `${l.reference} ${l.description} ${l.type}`, sort: [l.at, l.type, l.amount, l.balance, l.reference, l.description],
           cells: [dateTime(l.at), <Status key="s" value={l.type} />, <Taka key="a" value={l.amount} className={`text-base ${l.type === "credit" ? "text-ok" : "text-bad"}`} />, <Taka key="b" value={l.balance} className="text-base" />, <span key="r" className="font-mono text-xs">{l.reference}</span>, l.description],
         }))} />
       </Card>

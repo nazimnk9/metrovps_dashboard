@@ -6,27 +6,26 @@
   @media (48rem <= width < 64rem) { &:where([data-side="auto"] *) { @slot; } }
 }
 
-/* MetroVPS console: flat surfaces, hairline borders, one blue accent.
-   Colour is reserved for status and primary actions; everything else is neutral. */
+/* MetroVPS console: colours taken from the logo (sky #00b4ff to blue #0060ff, navy lettering). Flat fills only. */
 :root {
-  --bg: #f4f5f7; --panel: #ffffff; --raise: #f7f8fa;
-  --line: #e2e5ea; --line-strong: #c9cfd8;
-  --fg: #101722; --mut: #5b6675;
-  --accent: #0b5cd5; --accent-fg: #ffffff;
-  --ok: #157a55; --warn: #93600a; --bad: #c23030;
-  --ink: #0f172a; --ink-fg: #ffffff;
-  --shadow: 0 1px 2px rgb(16 23 34 / .05);
-  --lift: 0 12px 32px -16px rgb(16 23 34 / .28);
+  --bg: #f1f5fb; --panel: #ffffff; --raise: #eef4fd;
+  --line: #dce6f4; --line-strong: #b3c6e2;
+  --fg: #07182f; --mut: #51627d;
+  --accent: #0060e6; --accent-fg: #ffffff; --sky: #00b4ff; --bar: #a9d3fb;
+  --ok: #0c7a5a; --warn: #9a5b00; --bad: #c4303f;
+  --ink: #041a38; --ink-fg: #ffffff; --rail: #0052c2;
+  --shadow: 0 1px 2px rgb(4 26 56 / .05), 0 8px 24px -18px rgb(4 26 56 / .22);
+  --lift: 0 24px 60px -20px rgb(4 26 56 / .38);
 }
 :root.dark {
-  --bg: #0b0e13; --panel: #11151c; --raise: #161b23;
-  --line: #222933; --line-strong: #35404f;
-  --fg: #e8ecf2; --mut: #8e99aa;
-  --accent: #2f6ee5; --accent-fg: #ffffff;
-  --ok: #3fc48f; --warn: #dda23e; --bad: #ee7070;
-  --ink: #0a0e14; --ink-fg: #eef2f8;
-  --shadow: 0 1px 2px rgb(0 0 0 / .35);
-  --lift: 0 14px 34px -14px rgb(0 0 0 / .7);
+  --bg: #061020; --panel: #0b1a30; --raise: #112441;
+  --line: #1c3357; --line-strong: #31527f;
+  --fg: #e8f1fd; --mut: #93a8c6;
+  --accent: #1877f2; --accent-fg: #ffffff; --sky: #33c3ff; --bar: #1d477a;
+  --ok: #3ecf9f; --warn: #e3a640; --bad: #f37582;
+  --ink: #030a16; --ink-fg: #eaf3ff; --rail: #07224a;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -18px rgb(0 0 0 / .7);
+  --lift: 0 26px 60px -20px rgb(0 0 0 / .85);
 }
 
 @theme inline {
@@ -35,7 +34,7 @@
   --color-fg: var(--fg); --color-mut: var(--mut); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg);
   --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
   --color-ink: var(--ink); --color-ink-fg: var(--ink-fg);
-  --color-sky: var(--accent); --color-brand: var(--accent); --color-brand-sky: var(--accent); --color-signal: var(--ok);
+  --color-sky: var(--sky); --color-bar: var(--bar); --color-rail: var(--rail); --color-brand: var(--accent); --color-brand-sky: var(--sky); --color-signal: var(--ok);
   --shadow-soft: var(--shadow); --shadow-lift: var(--lift);
   /* The Bengali face is the fallback that draws the ৳ sign inside plain text. */
   --font-sans: var(--font-body), var(--font-bn), ui-sans-serif, system-ui, sans-serif;
@@ -86,7 +85,7 @@
 
 /* Smaller corner radii everywhere, and small text stays readable without scaling the layout. */
 @theme {
-  --radius-lg: .5rem; --radius-xl: .625rem; --radius-2xl: .75rem; --radius-3xl: .875rem;
+  --radius-lg: .5rem; --radius-xl: .625rem; --radius-2xl: .75rem; --radius-3xl: 1rem;
   --text-xs: .8125rem; --text-xs--line-height: 1.15rem; --text-sm: .875rem; --text-sm--line-height: 1.4rem;
 }
 
@@ -102,18 +101,17 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
-/* Flat card surface. */
+/* Card surface: no hard border, a hairline ring plus a soft shadow. */
 @utility glass {
   background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent), var(--shadow);
   overflow-wrap: anywhere;
 }
 
-/* Interactive card: a slightly stronger border on hover, nothing moving. */
+/* Interactive card: lifts with an accent ring. */
 @utility spot {
-  transition: border-color .15s ease;
-  &:hover { border-color: var(--line-strong); }
+  transition: box-shadow .2s ease, transform .2s ease;
+  &:hover { transform: translateY(-2px); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent), var(--lift); }
 }
 
 @utility stagger {
@@ -125,14 +123,6 @@
   color: var(--ink-fg);
 }
 
-/* Hairline grid for dark brand surfaces. */
-@utility hero-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / .05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / .05) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
 @utility text-gradient {
   color: var(--accent);
 }
@@ -142,17 +132,17 @@
   &::-webkit-scrollbar { display: none; }
 }
 
-/* Every text field, textarea and dropdown button. */
+/* Every text field, textarea and dropdown button: filled, with an accent ring on focus. */
 @utility field {
-  width: 100%; min-height: 2.5rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--panel);
-  padding: .375rem .75rem; font-size: .875rem; font-weight: 400; color: var(--fg); outline: none;
-  transition: border-color .15s, box-shadow .15s;
-  &::placeholder { color: color-mix(in srgb, var(--mut) 72%, transparent); }
+  width: 100%; min-height: 2.75rem; border-radius: .5rem; border: 1.5px solid transparent; background: var(--raise);
+  padding: .5rem .875rem; font-size: .875rem; font-weight: 500; color: var(--fg); outline: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+  &::placeholder { font-weight: 400; color: color-mix(in srgb, var(--mut) 75%, transparent); }
   &:hover { border-color: var(--line-strong); }
-  &:focus, &.field-open { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+  &:focus, &.field-open { background: var(--panel); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
   &[aria-invalid="true"] { border-color: var(--bad); }
-  &[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 16%, transparent); }
-  &[readonly] { background: var(--raise); }
+  &[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 16%, transparent); }
+  &[readonly] { border-style: dashed; border-color: var(--line-strong); }
   &:disabled { opacity: .6; }
 }
 

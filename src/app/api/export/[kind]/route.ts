@@ -4,12 +4,12 @@ import { readSession } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
-const KINDS = ["invoices", "ledger", "services", "domains", "activity"] as const;
+const KINDS = ["invoices", "ledger", "services", "domains", "activity", "zone", "resources", "account"] as const;
 type Kind = (typeof KINDS)[number];
 
 const isKind = (value: string): value is Kind => (KINDS as readonly string[]).includes(value);
 
-export async function GET(_request: Request, { params }: { params: Promise<{ kind: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ kind: string }> }) {
   const { kind } = await params;
   if (!isKind(kind)) return new Response("Not found", { status: 404 });
 
@@ -18,6 +18,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ kin
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const account = await backend().getAccount(user.id);
+  if (kind === "account") {
+    // Secrets (2FA seed, API key) are left out on purpose.
+    const { twoFactor, api, tokens, ...rest } = account;
+    const copy = { ...rest, twoFactor: { enabled: twoFactor.enabled }, api: { active: api.active, whitelist: api.whitelist }, tokens: tokens.map(({ name, scope, created }) => ({ name, scope, created })) };
+    return new Response(JSON.stringify(copy, null, 2), { headers: { "Content-Type": "application/json", "Content-Disposition": 'attachment; filename="metrovps-account.json"', "Cache-Control": "no-store" } });
+  }
   let rows: (string | number | undefined)[][];
   switch (kind) {
     case "invoices":
@@ -43,6 +49,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ kin
         ["Domain", "Registered", "Next due", "Status"],
         ...account.domains.map((d) => [d.name, d.registered, d.nextDue, d.status]),
       ];
+      break;
+    case "zone": {
+      const zone = account.zones.find((z) => z.domain === new URL(request.url).searchParams.get("domain"));
+      if (!zone) return new Response("Not found", { status: 404 });
+      rows = [["Type", "Name", "Value", "TTL", "Priority"], ...zone.records.map((r) => [r.type, r.name, r.value, r.ttl, r.priority])];
+      break;
+    }
+    case "resources":
+      rows = [["Product", "Name", "Status", "Created", "Settings"], ...account.resources.map((r) => [r.kind, r.name, r.status, r.created, Object.entries(r.props).map(([k, v]) => `${k}=${v}`).join("; ")])];
       break;
     case "activity":
       rows = [

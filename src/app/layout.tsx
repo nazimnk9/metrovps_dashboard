@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri, Inter, JetBrains_Mono } from "next/font/google";
+import { Hind_Siliguri, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies, headers } from "next/headers";
+import { LangProvider } from "@/components/i18n";
 import "./globals.css";
 
-const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
-const bengali = Hind_Siliguri({ subsets: ["bengali"], weight: ["600", "700"], variable: "--font-bn", display: "swap" }); // for the taka sign
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const code = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-code", display: "swap" });
+const bengali = Hind_Siliguri({ subsets: ["bengali"], weight: ["400", "500", "600", "700"], variable: "--font-bn", display: "swap" }); // Bangla text and the taka sign
 
 export const metadata: Metadata = {
   title: { default: "MetroVPS Console", template: "%s · MetroVPS" },
@@ -16,17 +17,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0e13" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f5fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#061020" },
   ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await headers(); // Forces dynamic rendering so each response gets its own CSP nonce.
-  const dark = (await cookies()).get("theme")?.value === "dark";
+  const jar = await cookies();
+  const dark = jar.get("theme")?.value === "dark";
+  const lang = jar.get("lang")?.value === "bn" ? "bn" : "en";
   return (
-    <html lang="en" className={`${body.variable} ${code.variable} ${bengali.variable} bg-bg ${dark ? "dark" : ""}`}>
-      <body className="min-h-dvh bg-bg text-fg">{children}</body>
+    <html lang={lang} className={`${body.variable} ${code.variable} ${bengali.variable} bg-bg ${dark ? "dark" : ""}`}>
+      <body className="min-h-dvh bg-bg text-fg"><LangProvider lang={lang}>{children}</LangProvider></body>
     </html>
   );
 }

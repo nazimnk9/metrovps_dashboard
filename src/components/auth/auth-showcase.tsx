@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 
 import { useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui";
@@ -14,7 +15,7 @@ function SlideDetail({ slide }: { slide: AuthSlide }) {
       <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 [@media(max-height:720px)]:mt-5">
         {slide.stats.map(([label, value]) => (
           <div key={label} className="bg-ink/85 px-4 py-3.5">
-            <dt className="text-[11px] text-ink-fg/55">{label}</dt>
+            <dt className="text-[11px] text-ink-fg/55"><T>{label}</T></dt>
             <dd className="mt-1 font-mono text-lg font-medium">{value}</dd>
           </div>
         ))}
@@ -30,7 +31,7 @@ function SlideDetail({ slide }: { slide: AuthSlide }) {
             <span className="flex min-w-0 items-center gap-2.5">
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-signal" />
               <span className="truncate">{r.name}</span>
-              <span className="hidden truncate text-ink-fg/40 xl:inline">{r.note}</span>
+              <span className="hidden truncate text-ink-fg/40 xl:inline"><T>{r.note}</T></span>
             </span>
             <span className="font-mono text-xs text-ink-fg/60">{r.ms}</span>
           </li>
@@ -96,7 +97,7 @@ export function AuthShowcase() {
       data-running={running}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative hidden overflow-hidden bg-ink text-ink-fg md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start"
+      className="relative hidden overflow-hidden bg-ink text-ink-fg md:sticky md:top-3 md:m-3 md:ml-0 md:flex md:h-[calc(100dvh-1.5rem)] md:flex-col md:self-start md:rounded-3xl"
     >
       <div aria-hidden className="absolute inset-0">
         {AUTH_SLIDES.map((slide, i) => (
@@ -135,7 +136,7 @@ export function AuthShowcase() {
       <div className="relative z-10 flex flex-1 flex-col p-8 lg:p-10 xl:p-14">
         <div className="flex items-center justify-between gap-4">
           <LogoOnDark className="w-40" />
-          <span className="text-[11px] font-medium text-ink-fg/55">Customer console</span>
+          <span className="text-[11px] font-medium text-ink-fg/55"><T>Customer console</T></span>
         </div>
 
         <div className="flex flex-1 flex-col justify-end pt-16 [@media(max-height:720px)]:pt-8">
@@ -146,7 +147,7 @@ export function AuthShowcase() {
                 {active.tag}
               </p>
               <h2 className="mt-3 text-balance text-3xl font-semibold leading-[1.12] tracking-tight xl:text-[2.5rem]">
-                {active.title}
+                <T>{active.title}</T>
               </h2>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-fg/70">{active.body}</p>
               <SlideDetail slide={active} />

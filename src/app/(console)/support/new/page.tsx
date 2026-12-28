@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import type { Metadata } from "next";
 import { Card, PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/ui/action-form";
@@ -14,7 +15,7 @@ export default async function Page() {
   return (
     <>
       <PageHeader eyebrow="Support" title="Open a Support Ticket" note="Tell us what you need help with and our team will get back to you soon." />
-      <Card className="max-w-3xl animate-rise">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]"><Card title="New request">
         <ActionForm action={createTicket} submit="Create Ticket" cancel={{ href: "/support", label: "Cancel" }} fields={[
           { name: "department", type: "select", label: "Department *", options: [{ value: "", label: "Select Department" }, ...DEPARTMENTS.map((d) => ({ value: d, label: d }))] },
           { name: "priority", type: "select", label: "Priority", options: PRIORITIES, value: "Medium" },
@@ -24,6 +25,7 @@ export default async function Page() {
           { name: "attachment", type: "file", label: "Attachment", accept: ".jpg,.jpeg,.png,.gif", hint: "Images only (jpg, png, gif). Max 8 MB.", wide: true },
         ]} />
       </Card>
+      <Card title="Before you send"><ul className="space-y-2 text-sm text-mut"><li><T>Include the exact error message.</T></li><li><T>Pick the related server.</T></li><li><T>Never send passwords or private keys.</T></li></ul></Card></div>
     </>
   );
 }

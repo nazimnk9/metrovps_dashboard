@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { cx } from "@/components/ui";
@@ -18,7 +19,7 @@ function Reveal({ show, onToggle }: { show: boolean; onToggle: () => void }) {
 function Divider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[.18em] text-mut/70">
-      <span aria-hidden className="h-px flex-1 bg-line" />{label}<span aria-hidden className="h-px flex-1 bg-line" />
+      <span aria-hidden className="h-px flex-1 bg-line" /><T>{label}</T><span aria-hidden className="h-px flex-1 bg-line" />
     </div>
   );
 }
@@ -44,8 +45,8 @@ function StrengthMeter({ password }: { password: string }) {
   return (
     <div className="rounded-2xl bg-raise/80 p-3.5">
       <div className="mb-2 flex items-center justify-between text-xs font-bold">
-        <span className="text-mut">Password strength</span>
-        <span className={level.tone}>{level.label}</span>
+        <span className="text-mut"><T>Password strength</T></span>
+        <span className={level.tone}><T>{level.label}</T></span>
       </div>
       <div className="mb-3 grid grid-cols-4 gap-1.5" aria-hidden>
         {RULES.map((rule, i) => (
@@ -57,7 +58,7 @@ function StrengthMeter({ password }: { password: string }) {
           const ok = test(password);
           return (
             <li key={label} className={cx("flex items-center gap-1.5 text-xs font-medium transition-colors", ok ? "text-ok" : "text-mut")}>
-              <Icon d={ok ? ICONS.check : "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"} className="size-3.5" />{label}
+              <Icon d={ok ? ICONS.check : "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"} className="size-3.5" /><T>{label}</T>
             </li>
           );
         })}
@@ -84,39 +85,39 @@ export function LoginForm({ demoAvailable }: { demoAvailable?: boolean }) {
         <div>
           <Field label="Password" name="password" type={show ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" errors={state.errors?.password}
             value={password} onChange={(e) => setPassword(e.target.value)} trailing={<Reveal show={show} onToggle={() => setShow(!show)} />} onKeyDown={capsLock} onKeyUp={capsLock} />
-          {caps && <p className="mt-1.5 text-xs font-semibold text-warn">Caps Lock is on.</p>}
+          {caps && <p className="mt-1.5 text-xs font-semibold text-warn"><T>Caps Lock is on.</T></p>}
         </div>
         {state.needCode && (
           <div className="animate-pop rounded-2xl border border-accent/25 bg-accent/5 p-4">
-            <p className="mb-1.5 flex items-center gap-2 text-sm font-bold text-accent"><Icon d={ICONS.shieldCheck} className="size-4" /> Two-factor verification</p>
-            <p className="mb-3 text-xs leading-relaxed text-mut">Open your authenticator app and enter the current 6-digit code for this account.</p>
+            <p className="mb-1.5 flex items-center gap-2 text-sm font-bold text-accent"><Icon d={ICONS.shieldCheck} className="size-4" /> <T>Two-factor verification</T></p>
+            <p className="mb-3 text-xs leading-relaxed text-mut"><T>Open your authenticator app and enter the current 6-digit code for this account.</T></p>
             <Field label="Authenticator code" name="code" plain inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" autoFocus hint="6 digits" errors={state.errors?.code}
               className="text-center! text-2xl! font-extrabold! tracking-[.55em]! tabular-nums" />
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <label className="flex cursor-pointer items-center gap-2 font-medium text-mut">
-            <input type="checkbox" name="remember" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-brand" /> Remember me
+            <input type="checkbox" name="remember" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-brand" /> <T>Remember me</T>
           </label>
-          <Link href="/forgot-password" className="font-semibold text-accent transition hover:underline">Forgot password?</Link>
+          <Link href="/forgot-password" className="font-semibold text-accent transition hover:underline"><T>Forgot password?</T></Link>
         </div>
         <div key={state.message ?? "login"}><Notice state={state} /></div>
-        <Submit className="h-12 w-full text-[15px]">{state.needCode ? "Verify and sign in" : "Sign in"}</Submit>
+        <Submit className="h-12 w-full text-[15px]"><T>{state.needCode ? "Verify and sign in" : "Sign in"}</T></Submit>
       </form>
 
       {demoAvailable && (
         <div className="stagger space-y-4">
           <Divider label="or" />
           <form action={demoAction}>
-            <Submit variant="ghost" className="h-12 w-full text-[15px]"><Icon d={ICONS.sparkles} className="size-4 text-accent" /> Try the demo account</Submit>
+            <Submit variant="ghost" className="h-12 w-full text-[15px]"><Icon d={ICONS.sparkles} className="size-4 text-accent" /> <T>Try the demo account</T></Submit>
           </form>
           <div key={demoState.message ?? "demo"}><Notice state={demoState} /></div>
-          <p className="text-center text-xs text-mut">One click into a workspace filled with sample servers, invoices and tickets.</p>
+          <p className="text-center text-xs text-mut"><T>One click into a workspace filled with sample servers, invoices and tickets.</T></p>
         </div>
       )}
 
       <p className="text-center text-sm text-mut">
-        New to MetroVPS?{" "}<Link href="/register" className="font-bold text-accent transition hover:underline">Create an account</Link>
+        <T>New to MetroVPS?</T><T>{" "}</T><Link href="/register" className="font-bold text-accent transition hover:underline"><T>Create an account</T></Link>
       </p>
     </div>
   );
@@ -151,16 +152,16 @@ export function RegisterForm() {
         <label className="flex items-start gap-2.5 rounded-2xl border border-line bg-raise/60 p-3 text-sm font-medium text-mut">
           <input type="checkbox" name="agree" className="mt-0.5 size-4 shrink-0 accent-brand" />
           <span>
-            I agree to the <a className="font-semibold text-accent hover:underline" href="https://metrovps.com/legal/terms-of-service" target="_blank" rel="noreferrer">Terms</a> and{" "}
-            <a className="font-semibold text-accent hover:underline" href="https://metrovps.com/legal/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy</a>.
+            <T>I agree to the</T> <a className="font-semibold text-accent hover:underline" href="https://metrovps.com/legal/terms-of-service" target="_blank" rel="noreferrer"><T>Terms</T></a> <T>and</T><T>{" "}</T>
+            <a className="font-semibold text-accent hover:underline" href="https://metrovps.com/legal/privacy-policy" target="_blank" rel="noreferrer"><T>Privacy Policy</T></a>.
             {state.errors?.agree && <span role="alert" className="mt-1 block text-xs font-semibold text-bad">{state.errors.agree[0]}</span>}
           </span>
         </label>
         <div key={state.message ?? "register"}><Notice state={state} /></div>
-        <Submit className="h-12 w-full text-[15px]">Create account</Submit>
+        <Submit className="h-12 w-full text-[15px]"><T>Create account</T></Submit>
       </form>
       <p className="text-center text-sm text-mut">
-        Already have an account?{" "}<Link href="/login" className="font-bold text-accent transition hover:underline">Sign in</Link>
+        <T>Already have an account?</T><T>{" "}</T><Link href="/login" className="font-bold text-accent transition hover:underline"><T>Sign in</T></Link>
       </p>
     </div>
   );
@@ -176,11 +177,11 @@ export function ForgotForm() {
     return (
       <div className="space-y-5">
         <div className="animate-pop rounded-2xl border border-accent/25 bg-accent/5 p-4 text-sm">
-          <p className="flex items-center gap-2 font-bold text-accent"><Icon d={ICONS.mail} className="size-4" /> Check your inbox</p>
-          <p className="mt-1.5 leading-relaxed text-mut">We generated a 6-digit reset code for <b className="break-all text-fg">{state.resetEmail}</b>.</p>
+          <p className="flex items-center gap-2 font-bold text-accent"><Icon d={ICONS.mail} className="size-4" /> <T>Check your inbox</T></p>
+          <p className="mt-1.5 leading-relaxed text-mut"><T>We generated a 6-digit reset code for</T> <b className="break-all text-fg">{state.resetEmail}</b>.</p>
           {state.resetCode && (
             <p className="mt-3 rounded-xl border border-dashed border-accent/35 bg-panel px-3 py-2.5 text-xs leading-relaxed text-mut">
-              Demo mode — no email is sent. Your code is{" "}
+              <T>Demo mode — no email is sent. Your code is</T><T>{" "}</T>
               <b className="font-mono text-base tracking-[.3em] text-accent">{state.resetCode}</b>
             </p>
           )}
@@ -192,10 +193,10 @@ export function ForgotForm() {
           <Field label="New password" name="password" type={show ? "text" : "password"} autoComplete="new-password" placeholder="At least 8 characters" errors={reset.errors?.password}
             trailing={<Reveal show={show} onToggle={() => setShow(!show)} />} />
           <Field label="Confirm new password" name="confirm" type={show ? "text" : "password"} autoComplete="new-password" placeholder="Type it again" errors={reset.errors?.confirm} />
-          <p className="text-xs leading-relaxed text-mut">Use 8+ characters with an upper case letter, a lower case letter and at least one non-numeric character.</p>
+          <p className="text-xs leading-relaxed text-mut"><T>Use 8+ characters with an upper case letter, a lower case letter and at least one non-numeric character.</T></p>
           <div key={reset.message ?? "reset"}><Notice state={reset} /></div>
-          <Submit className="h-12 w-full text-[15px]">Update password</Submit>
-          <p className="text-center text-sm"><Link href="/login" className="font-semibold text-accent transition hover:underline">Back to sign in</Link></p>
+          <Submit className="h-12 w-full text-[15px]"><T>Update password</T></Submit>
+          <p className="text-center text-sm"><Link href="/login" className="font-semibold text-accent transition hover:underline"><T>Back to sign in</T></Link></p>
         </form>
       </div>
     );
@@ -205,8 +206,8 @@ export function ForgotForm() {
     <form action={action} className="stagger space-y-4" noValidate>
       <Field label="Email address" name="email" type="email" autoComplete="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} errors={state.errors?.email} />
       <div key={state.message ?? "request"}><Notice state={state} /></div>
-      <Submit className="h-12 w-full text-[15px]">Send reset code</Submit>
-      <p className="text-center text-sm"><Link href="/login" className="font-semibold text-accent transition hover:underline">Back to sign in</Link></p>
+      <Submit className="h-12 w-full text-[15px]"><T>Send reset code</T></Submit>
+      <p className="text-center text-sm"><Link href="/login" className="font-semibold text-accent transition hover:underline"><T>Back to sign in</T></Link></p>
     </form>
   );
 }

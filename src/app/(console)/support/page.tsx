@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { button, PageHeader } from "@/components/ui";
@@ -14,7 +15,7 @@ export default async function Page() {
   return (
     <>
       <PageHeader eyebrow="Support" title="Support Tickets" note="Track conversations with our team and open new requests.">
-        <Link href="/support/new" className={button()}><Icon d={ICONS.plus} className="size-4" /> Open Ticket</Link>
+        <Link href="/support/new" className={button()}><Icon d={ICONS.plus} className="size-4" /> <T>Open Ticket</T></Link>
       </PageHeader>
       <TicketList tickets={tickets} />
     </>

@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/components/i18n";
 import { useEffect, useRef, useState } from "react";
 import { cx } from ".";
 import { Icon } from "./icon";
@@ -27,7 +28,9 @@ function iconFor(name: string, type: string): string | undefined {
 }
 
 /** Text input. Fields the user can recognise at a glance get a muted leading icon; amount fields get the taka sign. */
-export function Input({ taka, plain, className, ...props }: React.ComponentProps<"input"> & { taka?: boolean; plain?: boolean }) {
+export function Input({ taka, plain, className, ...input }: React.ComponentProps<"input"> & { taka?: boolean; plain?: boolean }) {
+  const t = useT();
+  const props = { ...input, placeholder: input.placeholder && t(input.placeholder) };
   if (plain) return <input {...props} className={cx("field", className)} />;
   const icon = iconFor(props.name ?? "", props.type ?? "text");
   const hasLead = taka || !!icon;
@@ -60,7 +63,7 @@ export function FileDrop({ name, accept, label }: { name: string; accept?: strin
       </span>
       <span className="min-w-0">
         <span className="block truncate font-medium">{file || "Drop a file here"}</span>
-        <span className="block text-xs font-normal text-mut">{file ? "Click to choose another" : "or click to browse"}</span>
+        <span className="block text-xs font-normal text-mut"><T>{file ? "Click to choose another" : "or click to browse"}</T></span>
       </span>
       <input ref={input} type="file" name={name} accept={accept} aria-label={label ?? "Upload file"} onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="absolute inset-0 cursor-pointer opacity-0" />
     </span>

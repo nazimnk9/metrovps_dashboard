@@ -1,9 +1,11 @@
+import { T } from "@/components/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { button, Card, cx, PageHeader, Status } from "@/components/ui";
 import { ActionForm } from "@/components/ui/action-form";
 import { Icon, ICONS } from "@/components/ui/icon";
+import { rateTicket, reopenTicket } from "@/features/platform/actions";
 import { closeTicket, replyTicket } from "@/features/support/actions";
 import { dateTime } from "@/lib/catalog";
 import { backend } from "@/server/backend";
@@ -27,34 +29,35 @@ export default async function Page({ params }: PageProps<"/support/[id]">) {
     <>
       <PageHeader eyebrow={`Ticket ${ticket.id}`} title={ticket.subject} note={`${ticket.department} · ${ticket.priority} priority · ${ticket.service}`}>
         <Status value={ticket.status} />
-        <Link href="/support" className={button("ghost")}><Icon d={ICONS.arrowLeft} className="size-4" /> My Tickets</Link>
+        <Link href="/support" className={button("ghost")}><Icon d={ICONS.arrowLeft} className="size-4" /> <T>My Tickets</T></Link>
       </PageHeader>
-      <Card className="max-w-4xl animate-rise">
-        <ul className="stagger space-y-4">
-          {ticket.messages.map((m, i) => {
-            const mine = m.from === "you";
-            return (
-              <li key={i} className={cx("flex items-end gap-3", mine && "flex-row-reverse")}>
-                <span className={cx("grid size-8 shrink-0 place-items-center rounded-full text-[10px] font-semibold uppercase", mine ? "bg-ink text-ink-fg" : "border border-line bg-raise text-mut")}>{mine ? "You" : "MV"}</span>
-                <div className={cx("max-w-[82%] rounded-xl px-4 py-3 text-sm leading-relaxed", mine ? "rounded-br-sm bg-accent text-accent-fg" : "rounded-bl-sm border border-line bg-raise text-fg")}>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card title="Conversation">
+          <ul className="space-y-4">
+            {ticket.messages.map((m, i) => {
+              const mine = m.from === "you";
+              return (
+                <li key={i} className={cx("rounded-2xl p-4 text-sm", mine ? "ml-6 bg-accent/10" : "mr-6 bg-raise")}>
+                  <p className="mb-2 flex flex-wrap justify-between gap-2 text-xs"><b><T>{mine ? "You" : "MetroVPS Support"}</T></b><span className="text-mut">{dateTime(m.at)}</span></p>
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                  <span className={cx("mt-1.5 block text-[11px]", mine ? "text-accent-fg/70" : "text-mut")}>{mine ? "You" : "MetroVPS Support"} · {dateTime(m.at)}</span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        {ticket.status === "closed" ? (
-          <p className="mt-6 flex items-center gap-2.5 rounded-lg border border-line bg-raise p-4 text-sm text-mut"><Icon d={ICONS.lock} className="size-4" /> This ticket is closed. Open a new ticket if you need more help.</p>
-        ) : (
-          <div className="mt-6 space-y-4 border-t border-line pt-5">
-            <ActionForm action={replyTicket} hidden={{ id: ticket.id }} submit="Send reply" reset fields={[{ name: "body", type: "textarea", label: "Your reply", rows: 4 }]} />
-            <div className="border-t border-line/70 pt-4">
-              <ActionForm action={closeTicket} hidden={{ id: ticket.id }} submit="Close ticket" variant="ghost" confirm="Close this ticket? You will not be able to reply to it." />
+                </li>
+              );
+            })}
+          </ul>
+          {ticket.status !== "closed" && <div className="mt-6"><ActionForm action={replyTicket} hidden={{ id: ticket.id }} submit="Send reply" reset fields={[{ name: "body", type: "textarea", label: "Your reply", rows: 4 }]} /></div>}
+        </Card>
+        <Card title="Ticket details">
+          <dl className="rows mb-5 text-sm"><div><dt><T>Status</T></dt><dd><Status value={ticket.status} /></dd></div><div><dt><T>Department</T></dt><dd>{ticket.department}</dd></div><div><dt><T>Priority</T></dt><dd>{ticket.priority}</dd></div><div><dt><T>Server</T></dt><dd>{ticket.service}</dd></div><div><dt><T>Updated</T></dt><dd>{dateTime(ticket.updated)}</dd></div></dl>
+          {ticket.status === "closed" ? (
+            <div className="space-y-5">
+              {ticket.rating ? <p className="text-sm font-bold"><T>Your rating:</T> {ticket.rating} / 5</p> : (
+                <ActionForm action={rateTicket} hidden={{ id: ticket.id }} submit="Send rating" fields={[{ name: "rating", type: "select", label: "Rate our help", wide: true, value: "5", options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} — ${["Poor", "Fair", "Okay", "Good", "Excellent"][n - 1]}` })) }]} />
+              )}
+              <ActionForm action={reopenTicket} hidden={{ id: ticket.id }} submit="Reopen ticket" variant="ghost" />
             </div>
-          </div>
-        )}
-      </Card>
+          ) : <ActionForm action={closeTicket} hidden={{ id: ticket.id }} submit="Close ticket" variant="ghost" confirm="Close this ticket?" />}
+        </Card>
+      </div>
     </>
   );
 }

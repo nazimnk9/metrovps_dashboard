@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 import { useEffect, useState } from "react";
 import { createPortal, useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/types";
@@ -12,7 +13,7 @@ export function Field({ label, name, errors, hint, trailing, className, ...props
   return (
     <label className="block text-sm font-medium">
       <span className="mb-1.5 flex items-center justify-between gap-2">
-        <span>{label}</span>
+        <span><T>{label}</T></span>
         {hint && <span className="text-xs font-normal text-mut">{hint}</span>}
       </span>
       <span className="relative block font-normal">
@@ -22,7 +23,7 @@ export function Field({ label, name, errors, hint, trailing, className, ...props
       {errors && (
         <span role="alert" className="mt-1.5 flex animate-shake items-center gap-1.5 text-xs font-medium text-bad">
           <Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v6M12 16.5v.5" className="size-3.5" />
-          {errors[0]}
+          <T>{errors[0]}</T>
         </span>
       )}
     </label>
@@ -53,7 +54,7 @@ export function Notice({ state }: { state: FormState }) {
     return (
       <p role="alert" className="flex animate-shake items-start gap-2.5 rounded-lg border border-bad/30 bg-bad/5 px-3.5 py-2.5 text-sm font-medium text-bad">
         <Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v6M12 16.5v.5" className="mt-0.5 size-4" />
-        <span>{state.message}</span>
+        <span><T>{state.message}</T></span>
       </p>
     );
   }
@@ -61,7 +62,7 @@ export function Notice({ state }: { state: FormState }) {
     <div role="status" className="fixed inset-x-4 bottom-20 z-50 animate-toast overflow-hidden rounded-xl border border-line bg-panel shadow-lift sm:left-auto sm:w-80 md:bottom-4">
       <div className="flex items-center gap-3 p-3.5">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ok/10 text-ok"><Icon d={ICONS.check} className="size-4" /></span>
-        <p className="flex-1 text-sm font-medium text-fg">{state.message}</p>
+        <p className="flex-1 text-sm font-medium text-fg"><T>{state.message}</T></p>
         <button type="button" onClick={() => setGone(state)} aria-label="Dismiss" className="text-mut hover:text-fg">✕</button>
       </div>
       <span className="block h-0.5 origin-left animate-timer bg-ok" />

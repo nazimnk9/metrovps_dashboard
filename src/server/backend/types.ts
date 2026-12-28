@@ -1,4 +1,5 @@
 import "server-only";
+import type { PlatformBackend } from "./platform-types";
 import type { Account, Cycle, DnsRecord, FormState, Region, User, Wallet } from "@/lib/types";
 
 export interface Order { region: Region; planId: string; cycle: Cycle; os: string; hostname: string; coupon?: string; sshKeyId?: string }
@@ -11,7 +12,7 @@ export interface NewTicket { subject: string; department: string; priority: stri
  */
 export interface NewAccount { name: string; email: string; mobile: string; password: string }
 
-export interface Backend {
+export interface Backend extends PlatformBackend {
   verifyCredentials(email: string, password: string): Promise<User | null>;
   /** Demo-only shortcut used by the "try the demo account" button. Omit for a real backend. */
   signInDemo?(): Promise<User | null>;

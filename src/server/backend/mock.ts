@@ -1,10 +1,11 @@
 import "server-only";
 import { randomInt, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
-import { DOMAIN_PRICE, LIMITS, money, PLANS, priceFor, SNAPSHOT_LIMIT } from "@/lib/catalog";
+import { DOMAIN_PRICE, LIMITS, money, PLANS, priceFor, SNAPSHOT_LIMIT, QUOTAS } from "@/lib/catalog";
 import type { Account, ActivityKind, FormState, User, Wallet } from "@/lib/types";
 import { env } from "../env";
 import { verifyTotp } from "../totp";
 import { ago, ahead, seed, token } from "./seed";
+import { platformMock } from "./platform-mock";
 import type { Backend } from "./types";
 
 interface StoredPassword { salt: string; hash: Buffer }
@@ -13,7 +14,7 @@ interface ResetTicket { code: string; expires: number }
 interface Store { version: number; users: Map<string, UserRecord>; byEmail: Map<string, string>; resets: Map<string, ResetTicket> }
 
 // Bump when the account shape changes so a hot-reloaded server never serves stale records.
-const STORE_VERSION = 3;
+const STORE_VERSION = 8;
 
 // Kept on globalThis so data survives hot reloads. It resets when the process restarts.
 const g = globalThis as unknown as { __demoAccounts?: Store };
@@ -71,6 +72,7 @@ function invoice(a: Account, service: string, amount: number, pay: boolean) {
 }
 
 export const mockBackend: Backend = {
+  ...platformMock({ acct, log, invoice }),
   async verifyCredentials(email, password) {
     const record = byEmail(email);
     return record && passwordMatches(record.passwordHash, password) ? record.user : null;
@@ -121,13 +123,14 @@ export const mockBackend: Backend = {
     log(acct(userId), "security", "Password changed", "Account password was updated", "/settings/password");
     return ok("Password changed (demo: resets when the server restarts).");
   },
-  async updateProfile(userId, data) { const a = acct(userId); Object.assign(a.profile, data); log(a, "account", "Profile updated", "Contact details were saved", "/settings"); return ok("Profile saved."); },
+  async updateProfile(userId, data) { const a = acct(userId); if (data.mobile !== undefined && data.mobile !== a.profile.mobile) a.verification.mobile = false; Object.assign(a.profile, data); log(a, "account", "Profile updated", "Contact details were saved", "/settings"); return ok("Profile saved."); },
   async updatePreferences(userId, data) { const a = acct(userId); a.preferences = data; log(a, "account", "Email preferences updated", "Notification choices were saved", "/settings"); return ok("Email preferences saved."); },
 
   async deploy(userId, order) {
     const a = acct(userId);
     const plan = PLANS.find((p) => p.id === order.planId);
     if (!plan) return fail("Unknown plan.");
+    if (a.services.length >= QUOTAS.servers) return fail("Server limit reached.");
     if (order.coupon && order.coupon !== "DEMO10") return fail("That coupon is not valid.");
     const price = priceFor(plan, order.cycle) * (order.coupon ? 0.9 : 1);
     const id = `srv-${short()}`;
@@ -142,6 +145,7 @@ export const mockBackend: Backend = {
     const a = acct(userId);
     const s = a.services.find((x) => x.id === serviceId);
     if (!s) return fail("Service not found.");
+    if (s.locked && action === "stop") return fail("This server is locked. Unlock it first.");
     s.status = action === "stop" ? "stopped" : "running";
     log(a, "server", `Server ${action === "start" ? "started" : action === "stop" ? "stopped" : "rebooted"}`, s.hostname, `/servers/${serviceId}`);
     return ok(`${action[0]!.toUpperCase()}${action.slice(1)} command completed.`);

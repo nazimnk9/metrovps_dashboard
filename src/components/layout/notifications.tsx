@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
@@ -19,10 +20,10 @@ export function Notifications({ alerts }: { alerts: Alert[] }) {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-30 w-[min(20rem,calc(100vw-2rem))] animate-pop overflow-hidden rounded-xl border border-line bg-panel shadow-lift">
+        <div className="absolute right-0 top-13 z-30 w-[min(20rem,calc(100vw-2rem))] animate-pop overflow-hidden rounded-xl border border-line bg-panel shadow-lift">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold">Notifications</p>
-            <span className="text-xs text-mut">{alerts.length} new</span>
+            <p className="text-sm font-semibold"><T>Notifications</T></p>
+            <span className="text-xs text-mut">{alerts.length} <T>new</T></span>
           </div>
           <ul className="max-h-80 overflow-y-auto p-1.5">
             {alerts.map((a) => (
@@ -37,10 +38,11 @@ export function Notifications({ alerts }: { alerts: Alert[] }) {
             {!alerts.length && (
               <li className="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-mut">
                 <span className="grid size-9 place-items-center rounded-full bg-ok/10 text-ok"><Icon d={ICONS.check} className="size-4" /></span>
-                You are all caught up.
+                <T>You are all caught up.</T>
               </li>
             )}
           </ul>
+          <Link href="/notifications" onClick={() => setOpen(false)} className="block border-t border-line py-3 text-center text-sm font-bold text-accent"><T>View all notifications</T></Link>
         </div>
       )}
     </div>

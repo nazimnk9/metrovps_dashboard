@@ -1,46 +1,44 @@
-import { Taka } from "@/components/ui/taka";
+import { T } from "@/components/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { button, Card, cx, PageHeader, Status } from "@/components/ui";
-import { StatTile } from "@/components/ui/card-parts";
+import { button, Card, PageHeader, Status } from "@/components/ui";
 import { ActionForm } from "@/components/ui/action-form";
+import { Stats } from "@/components/ui/card-parts";
 import { DataTable } from "@/components/ui/data-table";
 import { Icon, ICONS } from "@/components/ui/icon";
+import { Taka } from "@/components/ui/taka";
 import { payInvoice } from "@/features/billing/actions";
+import { payAllInvoices } from "@/features/platform/actions";
 import { date, money } from "@/lib/catalog";
-import { backend } from "@/server/backend";
-import { requireUser } from "@/server/dal";
+import { loadAccount } from "@/server/account";
 
 export const metadata: Metadata = { title: "Invoices" };
 
 export default async function Page() {
-  const user = await requireUser();
-  const { invoices, balance } = await backend().getAccount(user.id);
+  const { invoices, balance } = (await loadAccount()).data;
   const unpaid = invoices.filter((i) => i.status === "unpaid");
   const outstanding = unpaid.reduce((n, i) => n + i.amount, 0);
-  const paid30 = invoices.filter((i) => i.status === "paid" && Date.now() - new Date(i.date).getTime() < 30 * 86_400_000).reduce((n, i) => n + i.amount, 0);
-
   return (
     <>
-      <PageHeader eyebrow="Billing" title="Invoices" note="Every charge on your account, newest first. Open an invoice to print or save it as a PDF.">
-        <a href="/api/export/invoices" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> Export CSV</a>
-        <Link href="/billing/add-funds" className={button()}><Icon d={ICONS.plus} className="size-4" /> Add Funds</Link>
+      <PageHeader eyebrow="Billing" title="Invoices" note="Open an invoice to print it or save it as a PDF.">
+        <a href="/api/export/invoices" className={button("ghost")}><Icon d={ICONS.download} className="size-4" /> <T>Export CSV</T></a>
+        <Link href="/billing/add-funds" className={button()}><Icon d={ICONS.plus} className="size-4" /> <T>Add funds</T></Link>
+        {unpaid.length > 0 && <ActionForm action={payAllInvoices} submit="Pay all" confirm={`Pay ${money(outstanding)} of unpaid invoices from your balance?`} />}
       </PageHeader>
-
-      <div className="stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Account balance" value={<Taka value={balance} className="text-2xl text-accent" />} icon={ICONS.wallet} />
-        <StatTile label="Outstanding" value={<Taka value={outstanding} className={cx("text-2xl", outstanding ? "text-bad" : "text-ok")} />} icon={ICONS.file} tone={outstanding ? "bg-bad/12 text-bad" : "bg-ok/12 text-ok"} />
-        <StatTile label="Paid last 30 days" value={<Taka value={paid30} className="text-2xl" />} icon={ICONS.card} tone="bg-ok/12 text-ok" />
-        <StatTile label="Total invoices" value={invoices.length} icon={ICONS.history} tone="bg-sky/15 text-accent" />
-      </div>
-
-      <Card className="animate-rise">
-        <DataTable columns={["Invoice ID", "Service", "Invoice Date", "Due Date", "Amount", "Due", "Status"]} rows={invoices.map((i) => ({
-          key: i.id, search: `${i.id} ${i.service} ${i.status}`, sort: [i.id, i.service, i.date, i.due, i.amount, i.status === "unpaid" ? i.amount : 0, i.status],
+      <Stats items={[
+        { label: "Wallet balance", value: <Taka value={balance} />, icon: ICONS.wallet },
+        { label: "Outstanding", value: <Taka value={outstanding} />, icon: ICONS.file, tone: outstanding ? "bg-bad/12 text-bad" : "bg-ok/12 text-ok" },
+        { label: "Paid in total", value: <Taka value={invoices.filter((i) => i.status === "paid").reduce((n, i) => n + i.amount, 0)} />, icon: ICONS.check, tone: "bg-ok/12 text-ok" },
+        { label: "Invoices", value: invoices.length, icon: ICONS.history },
+      ]} />
+      <Card>
+        <DataTable name="invoices" columns={["Invoice", "Service", "Issued", "Due", "Amount", "Status"]} rows={invoices.map((i) => ({
+          key: i.id, tag: i.status, search: `${i.id} ${i.service} ${i.status}`, sort: [i.id, i.service, i.date, i.due, i.amount, i.status],
+          details: [["Billed to", i.b2b ? "B2B" : "Personal"], ["Invoice", <Link key="l" href={`/invoice/${i.id}`} className="font-bold text-accent hover:underline">Print / Save PDF</Link>]],
           cells: [
-            <span key="id" className="whitespace-nowrap font-mono font-bold"><Link href={`/invoice/${i.id}`} className="text-accent hover:underline">{i.id}</Link>{i.b2b && <span className="ml-2 rounded-md bg-accent/10 px-1.5 py-0.5 font-sans text-[11px] font-bold text-accent ring-1 ring-accent/20">B2B</span>}</span>,
-            i.service, date(i.date), date(i.due), <Taka key="a" value={i.amount} className="text-base" />, <Taka key="d" value={i.status === "unpaid" ? i.amount : 0} className={`text-base ${i.status === "unpaid" ? "text-bad" : "text-mut"}`} />,
-            <span key="s" className="flex flex-wrap items-center gap-2 @max-3xl:justify-end"><Status value={i.status} />{i.status === "unpaid" && <ActionForm action={payInvoice} hidden={{ id: i.id }} submit="Pay" small confirm={`Pay ${money(i.amount)} for ${i.id} from your balance?`} />}</span>,
+            <Link key="id" href={`/invoice/${i.id}`} className="font-mono font-bold text-accent hover:underline">{i.id}{i.b2b && <span className="ml-2 rounded-full bg-accent/12 px-2 py-0.5 font-sans text-[10px]">B2B</span>}</Link>,
+            i.service, date(i.date), date(i.due), <Taka key="a" value={i.amount} className="text-base" />,
+            <span key="s" className="flex flex-wrap items-center gap-2"><Status value={i.status} />{i.status === "unpaid" && <ActionForm action={payInvoice} hidden={{ id: i.id }} submit="Pay" small confirm={`Pay ${money(i.amount)} for ${i.id}?`} />}</span>,
           ],
         }))} />
       </Card>

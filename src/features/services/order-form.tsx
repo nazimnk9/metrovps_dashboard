@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { button, Card, cx } from "@/components/ui";
@@ -14,28 +15,28 @@ import type { Cycle, Processor, Region, SshKey } from "@/lib/types";
 import { deploy } from "./actions";
 
 const PER: Record<Cycle, string> = { hourly: "/hr", monthly: "/mo", yearly: "/yr" };
-const tile = "cursor-pointer rounded-lg border border-line bg-panel text-left transition-colors hover:border-line-strong";
-const on = "border-accent! bg-accent/5!";
+const tile = "cursor-pointer rounded-2xl border-2 border-transparent bg-raise text-left transition-colors hover:border-line-strong";
+const on = "border-accent! bg-accent/8!";
 
 function Step({ n, title, note, children }: { n: number; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <Card>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="grid size-7 place-items-center rounded-md bg-raise font-mono text-[11px] font-semibold text-mut">{String(n).padStart(2, "0")}</span>
-        <h2 className="mr-auto text-base font-semibold">{title}</h2>
-        {note && <span className="max-w-[60%] truncate text-xs text-mut">{note}</span>}
+    <section id={`step-${n}`} className="grid scroll-mt-4 gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div>
+        <span className="grid size-10 place-items-center rounded-full bg-fg font-bold text-bg">{n}</span>
+        <h2 className="mt-3 text-lg font-extrabold tracking-tight"><T>{title}</T></h2>
+        {note && <p className="mt-1 text-xs text-mut"><T>{note}</T></p>}
       </div>
-      {children}
-    </Card>
+      <Card>{children}</Card>
+    </section>
   );
 }
 
 function Segment<T extends string>({ value, options, onChange }: { value: T; options: readonly T[]; onChange: (v: T) => void }) {
   return (
-    <div className="inline-flex rounded-lg border border-line bg-raise p-0.5">
+    <div className="inline-flex rounded-full bg-raise p-1">
       {options.map((o) => (
         <button type="button" key={o} aria-pressed={value === o} onClick={() => onChange(o)}
-          className={cx("rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors", value === o ? "bg-accent font-semibold text-accent-fg" : "text-mut hover:text-fg")}>{o}</button>
+          className={cx("rounded-full px-4 py-1.5 text-xs font-bold capitalize transition-colors", value === o ? "bg-fg text-bg" : "text-mut hover:text-fg")}>{o}</button>
       ))}
     </div>
   );
@@ -67,9 +68,9 @@ export function OrderForm({ sshKeys, hostname: suggested }: { sshKeys: SshKey[];
   const error = (k: string) => state.errors?.[k] && <p role="alert" className="mt-1.5 text-xs font-medium text-bad">{state.errors[k]![0]}</p>;
 
   return (
-    <form action={action} className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]" noValidate>
+    <form action={action} className="space-y-8" noValidate>
       {Object.entries({ region, planId: plan?.id ?? "", cycle, os: image, hostname, coupon: applied, sshKeyId: sshKey }).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <div className="space-y-4">
+      <div className="space-y-8">
         <Step n={1} title="Region">
           <div className="grid gap-3 sm:flex sm:flex-wrap">
             {REGIONS.map((r) => (
@@ -77,7 +78,7 @@ export function OrderForm({ sshKeys, hostname: suggested }: { sshKeys: SshKey[];
                 <Flag region={r} className="h-7 w-11" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{r}</span>
-                  <span className="block truncate text-xs text-mut">{r === "Bangladesh" ? "Dhaka · local peering" : "Singapore · APAC edge"}</span>
+                  <span className="block truncate text-xs text-mut"><T>{r === "Bangladesh" ? "Dhaka · local peering" : "Singapore · APAC edge"}</T></span>
                 </span>
                 <Check on={region === r} />
               </button>
@@ -90,22 +91,22 @@ export function OrderForm({ sshKeys, hostname: suggested }: { sshKeys: SshKey[];
             <Segment value={processor} options={["Intel", "AMD"]} onChange={setProcessor} />
             <Segment value={cycle} options={["hourly", "monthly", "yearly"]} onChange={setCycle} />
           </div>
-          <div className="space-y-2">
+          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {PLANS.filter((p) => p.processor === processor).map((p) => {
               const picked = plan?.id === p.id;
               return (
-                <button type="button" key={p.id} aria-pressed={picked} onClick={() => setPlan(p.id)} className={cx(tile, "flex w-full flex-wrap items-center gap-3 p-4", picked && on)}>
+                <button type="button" key={p.id} aria-pressed={picked} onClick={() => setPlan(p.id)} className={cx(tile, "flex w-full flex-wrap content-start items-start gap-3 p-5", picked && on)}>
                   <Check on={picked} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium">{p.name}</span>
-                      {p.popular && <span className="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-fg">Popular</span>}
-                      {isPreorder(region, processor) && <span className="rounded-md bg-warn/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warn">Pre-order</span>}
+                      {p.popular && <span className="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-fg"><T>Popular</T></span>}
+                      {isPreorder(region, processor) && <span className="rounded-md bg-warn/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warn"><T>Pre-order</T></span>}
                     </span>
                     <Specs plan={p} disk="NVMe" inline />
                   </span>
-                  <span className="text-right">
-                    <span className="block text-xl font-semibold tabular-nums"><Taka value={priceFor(p, cycle)} /><span className="text-xs font-normal text-mut">{PER[cycle]}</span></span>
+                  <span className="w-full border-t border-line pt-3">
+                    <span className="block text-2xl font-extrabold tabular-nums"><Taka value={priceFor(p, cycle)} /><span className="text-xs font-normal text-mut">{PER[cycle]}</span></span>
                   </span>
                 </button>
               );
@@ -140,51 +141,36 @@ export function OrderForm({ sshKeys, hostname: suggested }: { sshKeys: SshKey[];
         </Step>
 
         <Step n={4} title="Server details">
-          <label className="block text-sm font-medium">Server hostname
+          <label className="block text-sm font-medium"><T>Server hostname</T>
             <span className="mt-1.5 block font-normal"><Input name="hostnameText" value={hostname} onChange={(e) => setHostname(e.target.value)} /></span>
           </label>
           {error("hostname")}
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <div className="min-w-48 flex-1 text-sm font-medium">
-              <span className="mb-1.5 block">SSH key to install (optional)</span>
+              <span className="mb-1.5 block"><T>SSH key to install (optional)</T></span>
               <Select label="SSH key to install" icon="M15 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11.5 12.5L4 20M7 17l2 2" value={sshKey} onChange={setSshKey} options={[{ value: "", label: "None" }, ...sshKeys.map((k) => ({ value: k.id, label: k.name }))]} />
             </div>
-            <Link href="/security/ssh-keys" className={button("ghost")}>Manage SSH keys</Link>
+            <Link href="/security/ssh-keys" className={button("ghost")}><T>Manage SSH keys</T></Link>
           </div>
         </Step>
       </div>
 
-      <Card className="xl:sticky xl:top-0 xl:flex xl:max-h-[calc(100dvh-7.5rem)] xl:flex-col xl:overflow-hidden">
-        <div className="shrink-0 border-b border-line pb-4">
-          <p className="text-xs font-medium text-mut">Deployment summary</p>
-          <p className="mt-1 font-mono text-[11px] text-mut">{region} · {processor} · {cycle}</p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{plan ? <Taka value={subtotal - discount} /> : "—"}</p>
-          <p className="mt-1.5 text-xs text-mut">
-            {!plan ? "Pick a plan to see the price" : discount ? <>Coupon DEMO10 applied — you save <Taka value={discount} className="text-ok" /></> : "Total due today"}
-          </p>
-        </div>
-
-        <dl className="rows mt-1 min-h-0 text-sm xl:flex-1 xl:overflow-y-auto">
-          <div><dt>Plan</dt><dd>{plan?.name ?? "Pick a plan"}</dd></div>
-          <div><dt>Image</dt><dd>{image}</dd></div>
-          <div><dt>Hostname</dt><dd>{hostname || "-"}</dd></div>
-          <div><dt>Subtotal</dt><dd>{plan ? <Taka value={subtotal} className="text-sm" /> : "-"}</dd></div>
-          <div><dt>Coupon</dt><dd>{discount ? <span className="text-ok">- <Taka value={discount} className="text-sm" /></span> : "-"}</dd></div>
-        </dl>
-
-        <div className="mt-3 shrink-0 border-t border-line pt-3">
+      <div className="glass sticky bottom-16 z-10 rounded-3xl p-4 md:bottom-0 sm:p-5">
+        <Notice state={state} />
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="mr-auto min-w-0">
+            <p className="truncate text-sm font-bold">{plan?.name ?? "Pick a plan"} · {region} · {cycle}</p>
+            <p className="truncate text-xs text-mut">{image} · {hostname || "no hostname"}{discount ? <> <T>· you save</T> <Taka value={discount} className="text-ok" /></> : null}</p>
+            {applied && applied !== "DEMO10" && <p className="text-xs font-bold text-bad"><T>That coupon is not valid.</T></p>}
+          </div>
           <div className="flex gap-2">
-            <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" className="field font-mono uppercase" />
-            <button type="button" onClick={() => setApplied(coupon.trim())} className={button("ghost")}>Apply</button>
+            <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon: DEMO10" aria-label="Coupon code" className="field w-40! font-mono uppercase" />
+            <button type="button" onClick={() => setApplied(coupon.trim())} className={button("ghost")}><T>Apply</T></button>
           </div>
-          {applied && applied !== "DEMO10" && <p className="mt-1.5 text-xs font-medium text-bad">That coupon is not valid.</p>}
-          <div className="mt-4 space-y-3">
-            <Notice state={state} />
-            {plan ? <Submit className="h-11 w-full">Deploy Now</Submit> : <button type="button" disabled className={cx(button(), "h-11 w-full")}>Deploy Now</button>}
-            <p className="text-center text-xs text-mut">Demo: no real charge. Try coupon <b className="font-mono font-medium text-accent">DEMO10</b>.</p>
-          </div>
+          <p className="text-3xl font-extrabold tabular-nums"><T>{plan ? <Taka value={subtotal - discount} /> : "—"}</T></p>
+          {plan ? <Submit className="h-12! px-8!"><T>Deploy now</T></Submit> : <button type="button" disabled className={cx(button(), "h-12! px-8!")}><T>Deploy now</T></button>}
         </div>
-      </Card>
+      </div>
     </form>
   );
 }

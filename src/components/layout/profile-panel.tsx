@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/i18n";
 import { Taka } from "@/components/ui/taka";
 import type { Route } from "next";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).sli
 
 export function Avatar({ name, className = "size-9 text-xs" }: { name: string; className?: string }) {
   return (
-    <span className={cx("grid shrink-0 place-items-center rounded-full bg-ink font-semibold text-ink-fg", className)}>
+    <span className={cx("grid shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-fg", className)}>
       {initials(name)}
     </span>
   );
@@ -43,7 +44,7 @@ export function ProfilePanel({ open, onClose, user, summary }: { open: boolean; 
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()} aria-label="Your profile"
       className="m-0 ml-auto h-dvh max-h-dvh w-[min(23rem,100vw)] overflow-y-auto border-l border-line bg-panel p-0 text-fg shadow-lift backdrop:bg-ink/50 open:animate-slide">
       <div className="flex h-14 items-center justify-between border-b border-line px-5">
-        <p className="text-sm font-semibold">Account</p>
+        <p className="text-sm font-semibold"><T>Account</T></p>
         <button onClick={onClose} aria-label="Close profile" className="grid size-8 place-items-center rounded-lg text-mut transition-colors hover:bg-raise hover:text-fg">
           <Icon d={ICONS.close} className="size-4" />
         </button>
@@ -59,11 +60,11 @@ export function ProfilePanel({ open, onClose, user, summary }: { open: boolean; 
 
         <dl className="grid grid-cols-2 divide-x divide-line rounded-lg border border-line">
           <div className="px-3.5 py-3">
-            <dt className="text-xs text-mut">Wallet balance</dt>
+            <dt className="text-xs text-mut"><T>Wallet balance</T></dt>
             <dd className="mt-1 text-lg font-semibold tracking-tight"><Taka value={summary.balance} /></dd>
           </div>
           <div className="px-3.5 py-3">
-            <dt className="text-xs text-mut">B2B credit</dt>
+            <dt className="text-xs text-mut"><T>B2B credit</T></dt>
             <dd className="mt-1 text-lg font-semibold tracking-tight"><Taka value={summary.b2bBalance} /></dd>
           </div>
         </dl>
@@ -72,7 +73,7 @@ export function ProfilePanel({ open, onClose, user, summary }: { open: boolean; 
           {stats.map((s) => (
             <Link key={s.label} href={s.href} onClick={onClose} className="px-2 py-3 text-center transition-colors hover:bg-raise">
               <span className="block text-base font-semibold tabular-nums">{s.value}</span>
-              <span className="text-xs text-mut">{s.label}</span>
+              <span className="text-xs text-mut"><T>{s.label}</T></span>
             </Link>
           ))}
         </div>
@@ -82,7 +83,7 @@ export function ProfilePanel({ open, onClose, user, summary }: { open: boolean; 
             <li key={l.href}>
               <Link href={l.href} onClick={onClose} className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors hover:bg-raise">
                 <Icon d={l.icon} className="size-[18px] text-mut" />
-                {l.label}
+                <T>{l.label}</T>
                 <Icon d={ICONS.chevron} className="ml-auto size-4 text-mut" />
               </Link>
             </li>
@@ -93,14 +94,14 @@ export function ProfilePanel({ open, onClose, user, summary }: { open: boolean; 
           <form action={toggleTheme}>
             <button className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors hover:bg-raise">
               <Icon d={ICONS.moon} className="size-[18px] text-mut" />
-              Dark mode
+              <T>Dark mode</T>
               <span className="ml-auto flex h-5 w-9 rounded-full bg-line p-0.5 transition-colors dark:bg-accent">
                 <span className="size-4 rounded-full bg-panel shadow-sm transition-transform dark:translate-x-4" />
               </span>
             </button>
           </form>
           <form action={logout}>
-            <button className={cx(button("danger"), "w-full")}><Icon d={ICONS.logout} className="size-4" />Sign out</button>
+            <button className={cx(button("danger"), "w-full")}><Icon d={ICONS.logout} className="size-4" /><T>Sign out</T></button>
           </form>
         </div>
       </div>

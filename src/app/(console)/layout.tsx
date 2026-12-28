@@ -1,9 +1,11 @@
 import { Toaster } from "@/components/ui/toaster";
 import type { Route } from "next";
+import { icon } from "@/components/layout/nav";
 import { cookies } from "next/headers";
-import type { Alert } from "@/components/layout/notifications";
 import { Shell, type SidebarPref } from "@/components/layout/shell";
-import { ThemeButton } from "@/components/layout/theme-button";
+import { LangButton, ThemeButton } from "@/components/layout/theme-button";
+import { ChatWidget } from "@/features/chat/widget";
+import { alertsFor } from "@/lib/alerts";
 import { backend } from "@/server/backend";
 import { requireUser } from "@/server/dal";
 
@@ -11,7 +13,6 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   const user = await requireUser();
   const data = await backend().getAccount(user.id);
   const unpaid = data.invoices.filter((i) => i.status === "unpaid");
-  const answered = data.tickets.filter((t) => t.status === "answered");
   const summary = {
     servers: data.services.length,
     online: data.services.filter((x) => x.status === "running").length,
@@ -19,18 +20,24 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
     due: unpaid.reduce((sum, i) => sum + i.amount, 0),
     balance: data.balance, b2bBalance: data.b2bBalance, twoFactor: data.twoFactor.enabled,
   };
-  const alerts: Alert[] = [
-    ...unpaid.map((i): Alert => ({ text: `Invoice ${i.id} is unpaid`, href: "/billing" })),
-    ...answered.map((t): Alert => ({ text: `Support replied: ${t.subject}`, href: `/support/${t.id}` as Route })),
-    ...(data.twoFactor.enabled ? [] : [{ text: "Turn on two-factor authentication", href: "/security/2fa" } as Alert]),
+  const alerts = alertsFor(data).filter((x) => !x.read);
+  const owned = [
+    ...data.services.map((s) => ({ href: `/servers/${s.id}` as Route, label: `${s.hostname} · ${s.ip}`, icon: icon("/servers") })),
+    ...data.domains.map((d) => ({ href: "/domains" as Route, label: d.name, icon: icon("/domains") })),
+    ...data.resources.map((r) => ({ href: `/cloud/${r.kind}` as Route, label: `${r.name} · ${r.kind}`, icon: icon(`/cloud/${r.kind}` as Route) })),
+    ...data.volumes.map((v) => ({ href: "/volumes" as Route, label: v.name, icon: icon("/volumes") })),
+    ...data.tickets.map((t) => ({ href: `/support/${t.id}` as Route, label: `${t.id} · ${t.subject}`, icon: icon("/support") })),
   ];
-  const saved = (await cookies()).get("sidebar")?.value;
+  const jar = await cookies();
+  const saved = jar.get("sidebar")?.value;
+  const lang = jar.get("lang")?.value === "bn" ? "bn" : "en";
   const pref: SidebarPref = saved === "open" || saved === "closed" ? saved : "auto";
 
   return (
     <>
       <Toaster />
-      <Shell alerts={alerts} user={user} summary={summary} initialPref={pref} themeButton={<ThemeButton />}>{children}</Shell>
+      <Shell owned={owned} alerts={alerts} user={user} summary={summary} initialPref={pref} themeButton={<><LangButton lang={lang} /><ThemeButton /></>}>{children}</Shell>
+      <ChatWidget messages={data.chat} />
     </>
   );
 }

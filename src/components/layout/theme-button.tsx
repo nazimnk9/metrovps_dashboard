@@ -1,8 +1,8 @@
 import { cx } from "@/components/ui";
 import { Icon, ICONS } from "@/components/ui/icon";
-import { toggleTheme } from "@/features/settings/actions";
+import { toggleLang, toggleTheme } from "@/features/settings/actions";
 
-export const iconButton = "grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-panel text-mut transition-colors duration-150 hover:border-line-strong hover:text-fg active:bg-raise";
+export const iconButton = "glass grid size-11 shrink-0 place-items-center rounded-lg text-accent transition-colors duration-150 hover:text-accent active:bg-raise";
 
 export function ThemeButton({ className }: { className?: string }) {
   return (
@@ -11,6 +11,15 @@ export function ThemeButton({ className }: { className?: string }) {
         <Icon d={ICONS.moon} className="size-[18px] group-hover:text-fg dark:hidden" />
         <Icon d={ICONS.sun} className="hidden size-[18px] group-hover:text-fg dark:block" />
       </button>
+    </form>
+  );
+}
+
+/** Each label is written in the language it switches to. */
+export function LangButton({ lang }: { lang: "en" | "bn" }) {
+  return (
+    <form action={toggleLang}>
+      <button className={cx(iconButton, "text-xs font-bold")} lang={lang === "bn" ? "en" : "bn"} aria-label={lang === "bn" ? "Switch to English" : "বাংলায় দেখুন"}>{lang === "bn" ? "EN" : "বাং"}</button>
     </form>
   );
 }

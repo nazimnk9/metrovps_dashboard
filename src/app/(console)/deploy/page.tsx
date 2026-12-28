@@ -12,7 +12,7 @@ export default async function Page() {
   const { sshKeys } = await backend().getAccount(user.id);
   return (
     <>
-      <PageHeader eyebrow="Services" title="Deploy your VPS" note="Pick a region, plan and image — your server is ready in under a minute." />
+      <PageHeader eyebrow="Compute" title="Deploy your VPS" note="Pick a region, plan and image — your server is ready in under a minute." />
       <OrderForm sshKeys={sshKeys} hostname={`server-${randomBytes(3).toString("hex")}.example.com`} />
     </>
   );

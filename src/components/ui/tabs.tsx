@@ -1,10 +1,12 @@
 "use client";
-import { useRef, useState } from "react";
+import { T } from "@/components/i18n";
+import { useId, useRef, useState } from "react";
 import { cx } from ".";
 
 export function Tabs({ tabs }: { tabs: { label: string; content: React.ReactNode }[] }) {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
   function onKey(e: React.KeyboardEvent, i: number) {
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
@@ -14,18 +16,17 @@ export function Tabs({ tabs }: { tabs: { label: string; content: React.ReactNode
   }
   return (
     <>
-      <div role="tablist" className="no-scrollbar mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <div role="tablist" className="glass no-scrollbar mb-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl p-1.5">
         {tabs.map((t, i) => (
-          <button key={t.label} ref={(el) => { refs.current[i] = el; }} id={`tab-${i}`} type="button" role="tab" aria-selected={i === active} aria-controls={`panel-${i}`} tabIndex={i === active ? 0 : -1}
+          <button key={t.label} ref={(el) => { refs.current[i] = el; }} id={`${id}tab-${i}`} type="button" role="tab" aria-selected={i === active} aria-controls={`${id}panel-${i}`} tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)} onKeyDown={(e) => onKey(e, i)}
-            className={cx("whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors",
-              i === active ? "border-accent text-fg" : "border-transparent text-mut hover:text-fg")}>
-            {t.label}
+            className={cx("whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors", i === active ? "bg-accent text-accent-fg" : "text-mut hover:bg-raise hover:text-fg")}>
+            <T>{t.label}</T>
           </button>
         ))}
       </div>
       {tabs.map((t, i) => (
-        <div key={t.label} id={`panel-${i}`} role="tabpanel" aria-labelledby={`tab-${i}`} hidden={i !== active} className="animate-rise">{t.content}</div>
+        <div key={t.label} id={`${id}panel-${i}`} role="tabpanel" aria-labelledby={`${id}tab-${i}`} hidden={i !== active} className="animate-rise">{t.content}</div>
       ))}
     </>
   );

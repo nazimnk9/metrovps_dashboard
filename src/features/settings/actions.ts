@@ -21,3 +21,10 @@ export async function toggleTheme() {
     path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 31_536_000,
   });
 }
+
+export async function toggleLang() {
+  const jar = await cookies();
+  jar.set("lang", jar.get("lang")?.value === "bn" ? "en" : "bn", {
+    path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 31_536_000,
+  });
+}

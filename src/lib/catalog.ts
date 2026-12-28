@@ -51,6 +51,13 @@ export const DOMAIN_PRICE = 1200; // sample yearly price
 export const RECORD_TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "SRV"];
 export const LIMITS = { minDeposit: 50, maxDeposit: 10000, maxBalance: 30000 };
 export const SNAPSHOT_LIMIT = 6;
+/** Per-account caps. The backend enforces them and /limits shows them. */
+export const QUOTAS = { servers: 30, volumes: 20, firewalls: 10, extraIps: 5, alertRules: 30, paymentMethods: 8, members: 25, tokens: 10, webhooks: 10, pins: 12, perProduct: 20 };
+export const VOLUME_PRICE_PER_GB = 10; // sample monthly price
+export const EXTRA_IP_PRICE = 300; // sample monthly price
+export const ROLES = ["Admin", "Developer", "Billing", "Viewer"];
+export const PAYMENT_KINDS = ["bKash", "Nagad", "Rocket", "Card", "Bank transfer"];
+export const WEBHOOK_EVENTS = ["server.created", "server.stopped", "invoice.created", "invoice.paid", "ticket.replied"];
 
 export const money = (n: number) => `৳\u202F${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 export const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });

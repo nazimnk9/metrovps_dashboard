@@ -6,9 +6,9 @@ export default function Loading() {
         <div className="h-7 w-56 max-w-full rounded bg-line" />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => <div key={i} className="h-24 rounded-xl border border-line bg-panel" />)}
+        {[0, 1, 2].map((i) => <div key={i} className="h-24 glass rounded-2xl" />)}
       </div>
-      <div className="h-64 rounded-xl border border-line bg-panel" />
+      <div className="h-64 glass rounded-2xl" />
     </div>
   );
 }

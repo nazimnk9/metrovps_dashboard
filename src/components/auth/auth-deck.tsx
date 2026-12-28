@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import { AuthShowcase } from "./auth-showcase";
 import { AUTH_SLIDES } from "./slides";
 
@@ -22,13 +23,13 @@ export function AuthBanner() {
       />
       <div aria-hidden className="absolute inset-0 bg-linear-to-r from-ink via-ink/85 to-ink/20" />
       <div className="relative">
-        <p className="text-xs font-medium text-ink-fg/60">MetroVPS customer console</p>
-        <p className="mt-1.5 text-xl font-semibold leading-snug tracking-tight">{slide.title}</p>
+        <p className="text-xs font-medium text-ink-fg/60"><T>MetroVPS customer console</T></p>
+        <p className="mt-1.5 text-xl font-semibold leading-snug tracking-tight"><T>{slide.title}</T></p>
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-fg/65">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden className="size-1.5 rounded-full bg-signal" /> All systems operational
+            <span aria-hidden className="size-1.5 rounded-full bg-signal" /> <T>All systems operational</T>
           </span>
-          <span className="font-mono">99.99% uptime</span>
+          <span className="font-mono"><T>99.99% uptime</T></span>
         </p>
       </div>
     </div>

@@ -10,7 +10,7 @@ export const token = (prefix: string) => `${prefix}_${randomBytes(24).toString("
 
 const service = (id: string, hostname: string, ip: string, plan: string, price: number, due: number, extra: Partial<Service> = {}): Service => ({
   id, hostname, ip, plan, price, nextDue: ahead(due), region: "Bangladesh", processor: "Intel", os: "Ubuntu Server 24.04 LTS",
-  cycle: "monthly", status: "running", cpu: [22, 30, 28, 45, 40, 62, 55, 68, 59, 48], ramUsed: 58, diskUsed: 41,
+  cycle: "monthly", status: "running", cpu: [22, 30, 28, 45, 40, 62, 55, 68, 59, 48], ramUsed: 58, diskUsed: 41, trafficUsed: 180,
   snapshots: [], autoBackup: true, ...extra,
 });
 
@@ -42,7 +42,7 @@ export function seed(profile: Partial<Account["profile"]> = {}): Account {
     preferences: { invoices: true, renewals: true, tickets: true, offers: false },
     balance: 1500, b2bBalance: balance, autoApplyCredit: false,
     services: [
-      service("srv-1", "ops.example.com", "203.0.113.71", "Infra Scale", 2000, 27, { ramUsed: 71, snapshots: [
+      service("srv-1", "ops.example.com", "203.0.113.71", "Infra Scale", 2000, 27, { ramUsed: 71, trafficUsed: 860, snapshots: [
         { id: "snap-102", label: "Nightly backup", createdAt: ago(1), sizeMb: 1912, trigger: "auto" },
         { id: "snap-101", label: "Before kernel upgrade", createdAt: ago(6), sizeMb: 1840, trigger: "manual" },
       ] }),
@@ -69,6 +69,30 @@ export function seed(profile: Partial<Account["profile"]> = {}): Account {
       { id: "T-1001", subject: "Extra IP request", department: "Sales", priority: "Low", service: "None", status: "closed", updated: ago(20), messages: [{ from: "you", body: "I need one more IPv4 address.", at: ago(21) }] },
     ],
     ledger,
+    volumes: [{ id: "vol-1", name: "db-data", sizeGb: 100, region: "Bangladesh", serviceId: "srv-1", created: ago(40) }],
+    firewalls: [{ id: "fw-1", name: "web-servers", rules: [
+      { id: "r1", direction: "in", protocol: "tcp", port: "22", source: "0.0.0.0/0", action: "allow" },
+      { id: "r2", direction: "in", protocol: "tcp", port: "80,443", source: "0.0.0.0/0", action: "allow" },
+    ] }],
+    alertRules: [{ id: "al-1", serviceId: "srv-1", metric: "ram", threshold: 70 }],
+    members: [{ id: "m-1", email: "devops@example.com", role: "Developer", status: "active", added: ago(30) }],
+    tokens: [], webhooks: [],
+    paymentMethods: [{ id: "pm-1", kind: "bKash", label: "Personal bKash", last4: "0000", isDefault: true }],
+    sessions: [
+      { id: "se-1", device: "Chrome on Windows", ip: "198.51.100.10", location: "Dhaka, BD", seen: ago(0), current: true },
+      { id: "se-2", device: "Safari on iPhone", ip: "198.51.100.24", location: "Chattogram, BD", seen: ago(3) },
+      { id: "se-3", device: "Firefox on Ubuntu", ip: "192.0.2.77", location: "Singapore", seen: ago(11) },
+    ],
+    verification: { email: false, mobile: false }, chat: [],
+    redeemed: [], pins: ["/servers", "/billing", "/dns"],
+    resources: [
+      { id: "res-script1", kind: "scripts", name: "install-docker", status: "active", props: { body: "#!/bin/sh\ncurl -fsSL https://get.docker.com | sh" }, created: ago(9) },
+      { id: "res-1", kind: "load-balancers", name: "web-lb", status: "active", created: ago(18), props: { region: "Bangladesh", algorithm: "Round robin", port: "443", server: "srv-1", server2: "srv-2" } },
+      { id: "res-2", kind: "databases", name: "app-db", status: "active", created: ago(25), props: { region: "Bangladesh", engine: "PostgreSQL 16", size: "4 GB" } },
+      { id: "res-3", kind: "storage", name: "media-assets", status: "active", created: ago(31), props: { region: "Singapore", access: "Private", quota: "250" } },
+      { id: "res-4", kind: "ssl", name: "example.com.bd", status: "active", created: ago(60), props: { type: "Single domain (free)", renew: "On" } },
+    ],
+    readAlerts: [], autoTopUp: { enabled: false, threshold: 500, amount: 1000 }, budget: 5000,
     domains: [{ name: "example.com.bd", registered: ago(200), nextDue: ahead(165), status: "active" }],
     zones: [],
     ips: ["71", "69", "58", "80", "81"].map((n, i) => ({ address: `203.0.113.${n}`, location: "Bangladesh", ptr: i > 2 ? `mail-${i - 2}.example.com.` : `${n}.113.0.203.in-addr.arpa.` })),

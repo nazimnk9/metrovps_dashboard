@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import { Card, cx } from "@/components/ui";
 import { ActionForm } from "@/components/ui/action-form";
 import { Icon, ICONS } from "@/components/ui/icon";
@@ -13,8 +14,8 @@ export function Snapshots({ service }: { service: Service }) {
   return (
     <Card className="xl:col-span-8">
       <div className="mb-4">
-        <h2 className="text-base font-semibold">Snapshots</h2>
-        <p className="mt-0.5 text-xs text-mut">{used} of {SNAPSHOT_LIMIT} used · restore a copy of the disk to roll this server back</p>
+        <h2 className="text-base font-semibold"><T>Snapshots</T></h2>
+        <p className="mt-0.5 text-xs text-mut">{used} <T>of</T> {SNAPSHOT_LIMIT} <T>used · restore a copy of the disk to roll this server back</T></p>
       </div>
 
       {used ? (
@@ -24,7 +25,7 @@ export function Snapshots({ service }: { service: Service }) {
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-raise text-mut"><Icon d={ICONS.history} className="size-4" /></span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="break-words text-sm font-medium">{snap.label}</span>
+                  <span className="break-words text-sm font-medium"><T>{snap.label}</T></span>
                   <span className={cx("rounded-md px-1.5 py-0.5 text-[11px] font-medium capitalize", snap.trigger === "auto" ? "bg-accent/10 text-accent" : "bg-raise text-mut")}>{snap.trigger}</span>
                 </span>
                 <span className="mt-0.5 block text-xs text-mut">{dateTime(snap.createdAt)} · {size(snap.sizeMb)}</span>
@@ -39,12 +40,12 @@ export function Snapshots({ service }: { service: Service }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-mut">No snapshots yet. Create one before an upgrade so you can roll back.</p>
+        <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-mut"><T>No snapshots yet. Create one before an upgrade so you can roll back.</T></p>
       )}
 
       <div className="mt-4 border-t border-line pt-4">
         {full ? (
-          <p className="text-sm text-mut">Snapshot limit reached. Delete an old snapshot to free a slot.</p>
+          <p className="text-sm text-mut"><T>Snapshot limit reached. Delete an old snapshot to free a slot.</T></p>
         ) : (
           <ActionForm action={createSnapshot} hidden={{ id: service.id }} submit="Create Snapshot" reset
             fields={[{ name: "label", label: "Snapshot name", placeholder: "Before upgrade", hint: "A short note so you know what this copy is for.", wide: true }]} />

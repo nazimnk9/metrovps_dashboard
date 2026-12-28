@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import { BalanceCard } from "@/components/ui/card-parts";
 import type { Metadata } from "next";
 import { Card, PageHeader } from "@/components/ui";
@@ -15,8 +16,7 @@ export default async function Page() {
     <>
       <PageHeader eyebrow="B2B" title="Transfer Credit" note="Move credit between your personal and B2B wallets instantly." />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <Card className="animate-rise">
-          <h2 className="mb-4 text-base font-semibold">New transfer</h2>
+        <Card title="New transfer" note="Instant and free">
           <ActionForm action={transferCredit} submit="Transfer Credit" reset fields={[
             { name: "from", type: "radio", label: "Transfer Direction", wide: true, options: [{ value: "personal", label: "Personal → B2B" }, { value: "b2b", label: "B2B → Personal" }] },
             { name: "amount", quick: [100, 500, 1000], type: "number", label: "Amount to Transfer (BDT)", placeholder: "Enter amount", wide: true, hint: "Any positive amount up to the source wallet's available balance." },
@@ -25,7 +25,7 @@ export default async function Page() {
         <div className="stagger order-first space-y-3 xl:order-none">
           <BalanceCard solid label="Personal Account Balance" value={data.balance} />
           <BalanceCard label="B2B Account Balance" value={data.b2bBalance} />
-          <p className="rounded-lg border border-line bg-raise px-4 py-3 text-xs leading-relaxed text-mut">Transfers are instant and free. The amount cannot exceed the available balance of the source wallet.</p>
+          <p className="rounded-lg border border-line bg-raise px-4 py-3 text-xs leading-relaxed text-mut"><T>Transfers are instant and free. The amount cannot exceed the available balance of the source wallet.</T></p>
         </div>
       </div>
     </>
