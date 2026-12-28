@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option B - Glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+body{color:#06122b;background:#e8f2ff}
+.aurora{position:fixed;inset:-20%;z-index:-1;filter:blur(70px)}.aurora i{position:absolute;border-radius:50%;animation:move 12s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:45vw;height:45vw;left:5%;top:8%;background:#00b2ff99}.aurora i:nth-child(2){width:40vw;height:40vw;right:8%;top:0;background:#0061ff70;animation-delay:-4s}.aurora i:nth-child(3){width:38vw;height:38vw;left:35%;bottom:0;background:#7ee8ff99;animation-delay:-8s}
+@keyframes move{to{transform:translate(12vw,9vh) scale(1.3)}}
+.wrap{max-width:1150px;margin:auto;padding:24px 20px 130px}
+header{display:flex;justify-content:space-between;align-items:center}.me{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#00b2ff,#0061ff);box-shadow:0 0 0 5px #ffffffaa}
+h1{font-size:clamp(34px,6vw,68px);line-height:1.05;letter-spacing:-.035em;margin:34px 0 26px;animation:up .9s cubic-bezier(.16,1,.3,1) backwards}
+h1 em{font-style:normal;background:linear-gradient(90deg,#0061ff,#00b2ff,#0061ff);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}@keyframes shine{to{background-position:200%}}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{position:relative;background:linear-gradient(150deg,#ffffffd0,#ffffff70);border:1px solid #fff;border-radius:30px;padding:24px;backdrop-filter:blur(22px);box-shadow:0 24px 50px -30px #00409088;transform-style:preserve-3d;transition:transform .18s ease-out;animation:up .9s cubic-bezier(.16,1,.3,1) backwards}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}.card:nth-child(4){animation-delay:.3s}
+.card>*{transform:translateZ(30px)}small{font-weight:700;color:#4b628c;font-size:13px}b.n{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em}
+.wide{grid-column:span 2}.hot{background:linear-gradient(135deg,#0061ff,#00b2ff);color:#fff;border-color:#ffffff66}.hot small{color:#d9ecff}
+.srv{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;margin-top:8px;background:#ffffffa0;font-weight:700;transition:.3s}.srv:hover{background:#fff;translate:8px 0}.srv small{margin-left:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:#0fbf72;box-shadow:0 0 0 4px #0fbf7233}.off{background:#e5485d;box-shadow:0 0 0 4px #e5485d33}
+.gauge{display:flex;justify-content:space-around;margin-top:16px}.g{text-align:center;font-weight:800}.g svg{width:100px;display:block}.g circle{fill:none;stroke-width:10;stroke:#dbe9ff}.g circle+circle{stroke:#0061ff;stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1.4s cubic-bezier(.16,1,.3,1)}
+.dock{position:fixed;left:50%;bottom:74px;translate:-50% 0;display:flex;align-items:flex-end;gap:8px;padding:10px;border-radius:28px;background:#ffffffb0;border:1px solid #fff;backdrop-filter:blur(24px);box-shadow:0 20px 50px -20px #003c9088;z-index:5}
+.dock a{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:#fff;color:#0061ff;transition:width .18s,height .18s,background .3s;position:relative}.dock svg{width:44%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock a:first-child,.dock a:hover{background:linear-gradient(135deg,#00b2ff,#0061ff);color:#fff}
+.dock a span{position:absolute;bottom:calc(100% + 10px);background:#000a16;color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s}.dock a:hover span{opacity:1}
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.dock{gap:5px;padding:7px}.dock a{width:44px!important;height:44px!important}b.n{font-size:34px}}
+</style></head><body><div class="aurora"><i></i><i></i><i></i></div>
+<div class="wrap"><header><img class="logo" src="../public/logo-for-light.png" alt="MetroVPS"><span class="me">DU</span></header>
+<h1>Good evening.<br>Your cloud is <em>flying.</em></h1>
+<div class="grid">
+<div class="card"><small>Running servers</small><b class="n"><span data-n="3">0</span>/4</b></div><div class="card"><small>Bandwidth (GB)</small><b class="n" data-n="882">0</b></div><div class="card"><small>Open tickets</small><b class="n" data-n="2">0</b></div><div class="card hot"><small>Amount due</small><b class="n">৳<span data-n="4700">0</span></b><small>Pay now →</small></div>
+<div class="card wide"><small>Your servers</small><div id="list"></div></div>
+<div class="card wide"><small>Resource use across running servers</small><div class="gauge" id="g"></div></div>
+</div></div>
+<nav class="dock" id="dock"></nav>
+<script src="common.js"></script>
+<script>
+list.innerHTML=SERVERS.map(s=>`<a class="srv" href="#"><i class="dot ${s.on?"":"off"}"></i>${s.n}<small>${s.on?"CPU "+s.cpu+"%":"Stopped"}</small></a>`).join("");
+g.innerHTML=[["CPU",40],["Memory",54],["Disk",53]].map(([l,v])=>`<div class="g"><svg viewBox="0 0 100 100" style="rotate:-90deg"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="42" pathLength="100" data-v="${v}"/></svg>${v}%<br><small>${l}</small></div>`).join("");
+setTimeout(()=>document.querySelectorAll("[data-v]").forEach(c=>c.style.strokeDasharray=c.dataset.v+" 100"),250);
+dock.innerHTML=[["Overview","M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],["Servers","M4 4h16v6H4zM4 14h16v6H4z"],["Deploy","M12 5v14M5 12h14"],["Billing","M3 6h18v12H3zM3 10h18"],["Support","M4 5h16v11H9l-5 4z"]].map(([l,d])=>`<a href="#"><span>${l}</span><svg viewBox="0 0 24 24"><path d="${d}"/></svg></a>`).join("");
+if(!still&&matchMedia("(pointer:fine)").matches){
+ dock.addEventListener("pointermove",e=>dock.querySelectorAll("a").forEach(a=>{const r=a.getBoundingClientRect(),k=Math.max(0,1-Math.abs(e.clientX-r.left-r.width/2)/130);a.style.width=a.style.height=52+26*k+"px"}));
+ dock.addEventListener("pointerleave",()=>dock.querySelectorAll("a").forEach(a=>a.style.width=a.style.height=""));
+ document.querySelectorAll(".card").forEach(c=>{c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(900px) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg)`});c.addEventListener("pointerleave",()=>c.style.transform="")})}
+</script></body></html>

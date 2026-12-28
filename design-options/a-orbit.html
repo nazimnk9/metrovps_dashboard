@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option A - Orbit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+body{color:#eaf3ff;background:radial-gradient(900px 600px at 50% 45%,#072a66,transparent 70%),#000a16}
+canvas{position:fixed;inset:0;z-index:-1}
+header{display:flex;align-items:center;gap:20px;padding:20px 28px;flex-wrap:wrap}
+nav{margin:auto;display:flex;gap:4px;padding:5px;border-radius:40px;background:#ffffff0d;border:1px solid #ffffff14}
+nav a{padding:9px 18px;border-radius:30px;font-weight:700;font-size:14px;color:#9fb6dd;transition:.3s}nav a:first-child,nav a:hover{background:linear-gradient(90deg,#0061ff,#00b2ff);color:#fff}
+.go{padding:11px 20px;border-radius:30px;font-weight:800;background:#fff;color:#0061ff;transition:.3s}.go:hover{box-shadow:0 0 30px #00b2ff;scale:1.05}
+main{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:18px;padding:0 28px 80px;align-items:center}
+.card{background:#ffffff0a;border:1px solid #ffffff17;border-radius:24px;padding:20px;backdrop-filter:blur(14px);animation:up .8s cubic-bezier(.16,1,.3,1) backwards;transition:border-color .3s,translate .3s}
+.card:hover{border-color:#00b2ff;translate:0 -4px}.col{display:grid;gap:16px}.col .card:nth-child(2){animation-delay:.12s}.col .card:nth-child(3){animation-delay:.24s}
+small{color:#8ea8d6;font-size:12px;font-weight:600}b.n{display:block;font-size:34px;font-weight:800}
+.stage{padding:26px 0}.sys{position:relative;width:min(100%,560px);aspect-ratio:1;margin:auto;container-type:inline-size;animation:up 1s backwards}
+.ring{position:absolute;inset:0;margin:auto;border:1px solid #2d6fd655;border-radius:50%}
+.core{position:absolute;inset:0;margin:auto;width:24%;height:24%;display:grid;place-items:center}
+.core img{width:100%;filter:drop-shadow(0 0 30px #00b2ff);animation:bob 4s ease-in-out infinite}
+.core::before,.core::after{content:"";position:absolute;inset:-5%;border-radius:50%;border:2px solid #00b2ff;animation:pulse 3s ease-out infinite}.core::after{animation-delay:1.5s}
+.arm{position:absolute;inset:0;margin:auto;border-radius:50%;pointer-events:none;animation:spin var(--t) linear infinite;animation-delay:var(--d)}
+.planet{position:absolute;left:50%;top:0;translate:-50% -50%;pointer-events:auto;animation:spin var(--t) linear infinite reverse;animation-delay:var(--d)}
+.planet span{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 14px 8px 10px;border-radius:30px;background:#061a3d;border:1px solid #2d6fd6;font-weight:700;font-size:clamp(10px,2.3cqw,13px);transition:.25s}
+.planet:hover span,.planet.on span{background:linear-gradient(90deg,#0061ff,#00b2ff);box-shadow:0 0 34px #00b2ff;scale:1.12}
+.planet i{width:9px;height:9px;border-radius:50%;background:#43f0a5;box-shadow:0 0 10px #43f0a5}.planet.off i{background:#ff6b7a;box-shadow:0 0 10px #ff6b7a}
+.sys:hover .arm,.sys:hover .planet{animation-play-state:paused}
+.bar{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0061ff,#00b2ff);transition:width .9s cubic-bezier(.16,1,.3,1)}
+#info{min-height:300px}#info h2{font-size:24px;margin:4px 0}.act{display:flex;gap:8px;margin-top:8px}.act button{flex:1;padding:11px;border-radius:14px;border:1px solid #ffffff22;font-weight:700;transition:.25s}.act button:hover{background:#0061ff;border-color:#0061ff}
+@keyframes spin{to{rotate:360deg}}@keyframes pulse{from{scale:.8;opacity:1}to{scale:2;opacity:0}}@keyframes bob{50%{translate:0 -8px}}
+@media(max-width:1100px){main{grid-template-columns:1fr 1fr}.stage{grid-column:1/-1;order:-1;padding:30px 20px}}
+@media(max-width:640px){main{grid-template-columns:1fr;padding:0 14px 90px}header{padding:14px}nav{order:3;width:100%;justify-content:space-between}nav a{padding:8px 10px;font-size:12px}.go{margin-left:auto}.stage{padding:30px 34px}}
+</style></head><body><canvas id="sky"></canvas>
+<header><img class="logo" src="../public/logo-for-dark.png" alt="MetroVPS"><nav><a href="#">Overview</a><a href="#">Servers</a><a href="#">Billing</a><a href="#">Support</a></nav><a class="go" href="#">+ Deploy</a></header>
+<main>
+<div class="col"><div class="card"><small>SERVERS ONLINE</small><b class="n"><span data-n="3">0</span> / 4</b></div><div class="card"><small>BANDWIDTH THIS MONTH</small><b class="n"><span data-n="882">0</span> GB</b></div><div class="card"><small>AMOUNT DUE</small><b class="n">৳<span data-n="4700">0</span></b></div></div>
+<div class="stage"><div class="sys" id="sys"><div class="core"><img src="../public/logo-mark.png" alt="Your cloud"></div></div></div>
+<div class="card" id="info"></div>
+</main>
+<script src="common.js"></script>
+<script>
+const sys=document.getElementById("sys"),info=document.getElementById("info");
+const orbits=[[46,38,-4],[68,52,-30],[84,64,-12],[100,80,-55]];
+SERVERS.forEach((s,i)=>{const[size,t,d]=orbits[i];sys.insertAdjacentHTML("afterbegin",`<div class="ring" style="width:${size}%;height:${size}%"></div>`);
+ sys.insertAdjacentHTML("beforeend",`<div class="arm" style="width:${size}%;height:${size}%;--t:${t}s;--d:${d}s"><button class="planet ${s.on?"":"off"}" data-i="${i}" style="--t:${t}s;--d:${d}s"><span><i></i>${s.n}</span></button></div>`)});
+function show(i){const s=SERVERS[i];document.querySelectorAll(".planet").forEach(p=>p.classList.toggle("on",+p.dataset.i===i));
+ info.innerHTML=`<small>${s.on?"● RUNNING":"● STOPPED"}</small><h2>${s.n}</h2><small>${s.ip} · ${s.os}</small><p style="margin-top:22px"><small>CPU ${s.cpu}%</small></p><div class="bar"><i data-w="${s.cpu}"></i></div><small>Memory ${s.ram}%</small><div class="bar"><i data-w="${s.ram}"></i></div><div class="act"><button>${s.on?"Reboot":"Start"}</button><button>Manage →</button></div>`;
+ info.querySelectorAll("[data-w]").forEach(e=>{e.style.width="0";requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.width=e.dataset.w+"%"))})}
+if(still)sys.querySelectorAll(".arm").forEach((a,i)=>{const[,t,d]=orbits[i],deg=-d/t*360;a.style.rotate=deg+"deg";a.firstElementChild.style.rotate=-deg+"deg"});
+sys.addEventListener("click",e=>{const p=e.target.closest(".planet");if(p)show(+p.dataset.i)});show(0);
+const c=document.getElementById("sky"),x=c.getContext("2d");let stars=[];
+function size(){c.width=innerWidth;c.height=innerHeight;stars=Array.from({length:110},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.6+.3])}
+(function draw(){x.clearRect(0,0,c.width,c.height);for(const s of stars){x.fillStyle="rgba(150,200,255,.7)";x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill();if(!still){s[1]-=s[2]*.12;if(s[1]<0)s[1]=c.height}}if(!still)requestAnimationFrame(draw)}).call(0,size());
+addEventListener("resize",size);
+</script></body></html>
