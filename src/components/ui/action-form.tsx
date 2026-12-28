@@ -1,4 +1,6 @@
 "use client";
+import type { Route } from "next";
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormState } from "@/lib/types";
 import { button, cx } from ".";
@@ -30,11 +32,12 @@ function Control({ field }: { field: FieldSpec }) {
   if (type === "textarea") return <textarea name={name} rows={field.rows ?? 5} defaultValue={value} placeholder={field.placeholder} className="field" />;
   if (type === "radio") {
     return (
-      <span className="flex flex-wrap gap-2">
+      <span className="grid gap-2 sm:flex sm:flex-wrap">
         {options.map(option).map((o, i) => (
-          <label key={o.value} className="group flex min-h-11 flex-1 cursor-pointer items-center gap-3 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium transition-colors hover:border-line-strong has-checked:border-accent has-checked:bg-accent/5 has-checked:text-accent has-focus-visible:ring-2 has-focus-visible:ring-accent">
+          <label key={o.value} className="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium transition-colors hover:border-line-strong has-checked:border-accent has-checked:bg-accent/5 has-checked:text-accent has-focus-visible:ring-2 has-focus-visible:ring-accent sm:w-auto sm:flex-1">
             <input type="radio" name={name} value={o.value} defaultChecked={value ? o.value === value : i === 0} className="sr-only" />
-            <span aria-hidden className="size-4 shrink-0 rounded-full border border-line bg-panel transition-colors group-has-checked:border-[5px] group-has-checked:border-accent" />{o.label}
+            <span aria-hidden className="size-4 shrink-0 rounded-full border border-line bg-panel transition-colors group-has-checked:border-[5px] group-has-checked:border-accent" />
+            <span className="min-w-0">{o.label}</span>
             {o.amount !== undefined && <Taka value={o.amount} className="ml-auto text-base" />}
           </label>
         ))}
@@ -83,9 +86,9 @@ function Control({ field }: { field: FieldSpec }) {
  * One form for every server action: field errors, pending state, toast and an optional
  * confirmation step. Typed values are kept when the server rejects them.
  */
-export function ActionForm({ action, fields = [], hidden = {}, submit, variant, confirm, reset, className, small }: {
+export function ActionForm({ action, fields = [], hidden = {}, submit, variant, confirm, reset, cancel, className, small }: {
   action: Action; fields?: FieldSpec[]; hidden?: Record<string, string>; submit: string;
-  variant?: "primary" | "ghost" | "danger"; confirm?: string; reset?: boolean; className?: string; small?: boolean;
+  variant?: "primary" | "ghost" | "danger"; confirm?: string; reset?: boolean; cancel?: { href: Route; label?: string }; className?: string; small?: boolean;
 }) {
   const [state, dispatch, pending] = useActionState(async (previous: FormState, data: FormData) => {
     const result = await action(previous, data);
@@ -123,13 +126,16 @@ export function ActionForm({ action, fields = [], hidden = {}, submit, variant, 
             </Wrap>
           );
         })}
-        <div className="space-y-3 sm:col-span-2">
+        <div className={cx("space-y-3", fields.length > 0 && "mt-1 border-t border-line pt-4 sm:col-span-2")}>
           {!state.ok && <Notice state={state} />}
           {state.secret && <p className="animate-pop break-all rounded-lg border border-warn/40 bg-warn/10 p-3 font-mono text-xs">{state.secret}</p>}
-          <button type="submit" disabled={pending} className={cx(button(variant), small && "h-8! rounded-lg! px-3! text-xs!")}>
-            {pending && <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />}
-            {submit}
-          </button>
+          <div className={cx("flex gap-2", !small && "flex-col-reverse sm:flex-row sm:items-center sm:justify-end")}>
+            {cancel && <Link href={cancel.href} className={cx(button("ghost"), "w-full sm:w-auto")}>{cancel.label ?? "Cancel"}</Link>}
+            <button type="submit" disabled={pending} className={cx(button(variant), !small && "w-full sm:w-auto", small && "h-8! rounded-lg! px-3! text-xs!")}>
+              {pending && <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />}
+              {submit}
+            </button>
+          </div>
         </div>
       </form>
       {confirm && (

@@ -60,10 +60,10 @@ export function Select({ name, value, defaultValue, onChange, options, label, la
       {name && <input type="hidden" name={name} value={current} />}
       <button ref={button} type="button" role="combobox" aria-expanded={open} aria-controls={id} aria-haspopup="listbox" aria-label={label} aria-labelledby={labelledBy}
         aria-activedescendant={open ? `${id}-${active}` : undefined} onClick={(e) => { e.currentTarget.focus(); if (open) setOpen(false); else show(); }} onKeyDown={key} onBlur={() => setOpen(false)}
-        className={cx("field flex items-center gap-2", small ? "h-9! min-h-0! rounded-lg! px-2.5! text-xs" : "pl-2!", open && "field-open")}>
-        {!small && (
+        className={cx("field flex items-center gap-2", small ? "h-9! min-h-0! rounded-lg! px-2.5! text-xs" : icon ? "pl-2!" : "", open && "field-open")}>
+        {!small && icon && (
           <span className="grid size-7 shrink-0 place-items-center rounded-md bg-raise text-mut">
-            <Icon d={icon ?? "M5 7h14M5 12h14M5 17h9"} className="size-4" />
+            <Icon d={icon} className="size-4" />
           </span>
         )}
         <span className="min-w-0 flex-1 truncate text-left font-medium">{list[selected]?.label}</span>

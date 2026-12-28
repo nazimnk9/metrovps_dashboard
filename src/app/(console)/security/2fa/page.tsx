@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Two-Factor Authentication" };
 
 const STEPS = [
   ["Get an authenticator app", "Use Google Authenticator, Microsoft Authenticator, Authy or OneAuth."],
-  ["Scan the QR code", "Open the app, tap “+” and point the camera at the code on the right."],
+  ["Scan the QR code", "Open the app, tap “+” and point the camera at the QR code on this page."],
   ["Confirm your first code", "Type the 6-digit code from the app to finish enabling 2FA."],
 ];
 
@@ -31,8 +31,8 @@ export default async function Page() {
       {enabled ? (
         <Card className="max-w-2xl animate-rise">
           <div className="mb-4 flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-ok/12 text-ok"><span className="size-2 rounded-full bg-current" /></span>
-            <div><h2 className="text-lg font-bold">Two-factor is on</h2><p className="text-sm text-mut">Sign-in asks for a code from your authenticator app.</p></div>
+            <span className="grid size-11 place-items-center rounded-lg bg-ok/10 text-ok"><span className="size-2.5 rounded-full bg-current" /></span>
+            <div><h2 className="text-base font-semibold">Two-factor is on</h2><p className="text-sm text-mut">Sign-in asks for a code from your authenticator app.</p></div>
           </div>
           {code}
         </Card>

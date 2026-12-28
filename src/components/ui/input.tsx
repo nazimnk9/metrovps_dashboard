@@ -7,11 +7,12 @@ const PATHS = {
   mail: "M3 6h18v12H3zM3 7l9 7 9-7", lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 15-5 16 0",
   phone: "M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2", pin: "M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
-  building: "M5 21V4h10v17M15 9h4v12M8 8h4M8 12h4M8 16h4", network: "M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3", text: "M5 6h14M5 12h14M5 18h9",
+  building: "M5 21V4h10v17M15 9h4v12M8 8h4M8 12h4M8 16h4", network: "M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3",
   code: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 11l2 2 4-4",
 };
 
-function iconFor(name: string, type: string) {
+/** Only fields with an obvious meaning get a leading icon; generic text fields stay plain. */
+function iconFor(name: string, type: string): string | undefined {
   if (type === "email" || /email/i.test(name)) return PATHS.mail;
   if (type === "password" || /password|current|confirm/.test(name)) return PATHS.lock;
   if (name === "search") return PATHS.search;
@@ -21,19 +22,23 @@ function iconFor(name: string, type: string) {
   if (name === "mobile") return PATHS.phone;
   if (name === "company") return PATHS.building;
   if (/address|city|country/.test(name)) return PATHS.pin;
-  if (/name|referred/.test(name)) return PATHS.user;
-  return PATHS.text;
+  if (name === "referred") return PATHS.user;
+  return undefined;
 }
 
-/** Text input with a muted leading icon. Amount fields get the taka sign. */
+/** Text input. Fields the user can recognise at a glance get a muted leading icon; amount fields get the taka sign. */
 export function Input({ taka, plain, className, ...props }: React.ComponentProps<"input"> & { taka?: boolean; plain?: boolean }) {
   if (plain) return <input {...props} className={cx("field", className)} />;
+  const icon = iconFor(props.name ?? "", props.type ?? "text");
+  const hasLead = taka || !!icon;
   return (
     <span className="group relative block">
-      <span aria-hidden className="pointer-events-none absolute left-2 top-1/2 z-10 grid size-7 -translate-y-1/2 place-items-center rounded-md bg-raise text-mut transition-colors group-focus-within:text-accent">
-        {taka ? <span className="font-taka text-xl font-bold leading-none">৳</span> : <Icon d={iconFor(props.name ?? "", props.type ?? "text")} className="size-4" />}
-      </span>
-      <input {...props} className={cx("field pl-11!", taka && "text-lg font-semibold tabular-nums", className)} />
+      {hasLead && (
+        <span aria-hidden className="pointer-events-none absolute left-2 top-1/2 z-10 grid size-7 -translate-y-1/2 place-items-center rounded-md bg-raise text-mut transition-colors group-focus-within:text-accent">
+          {taka ? <span className="font-taka text-xl font-bold leading-none">৳</span> : <Icon d={icon!} className="size-4" />}
+        </span>
+      )}
+      <input {...props} className={cx("field", hasLead && "pl-11!", taka && "text-lg font-semibold tabular-nums", className)} />
     </span>
   );
 }

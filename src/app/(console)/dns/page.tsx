@@ -22,12 +22,13 @@ export default async function Page() {
     <>
       <PageHeader eyebrow="DNS" title="DNS Management" note="Add zones and manage records with instant propagation." />
 
-      <Card className="mb-4 grid items-center gap-6 lg:grid-cols-[1fr_22rem]">
+      <Card className="mb-4 grid items-center gap-6 lg:grid-cols-[1fr_24rem]">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">{zones.length ? "Add another domain" : "Start your DNS management"}</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{zones.length ? "Add another domain" : "Start your DNS management"}</h2>
           <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-mut">Take control of your domain&apos;s DNS. Add a domain and create records in seconds.</p>
         </div>
         <div className="rounded-lg border border-line bg-raise p-4">
+          <p className="mb-2 text-sm font-medium">Add a domain</p>
           <ActionForm action={addZone} submit="Add Domain" reset fields={[{ name: "domain", placeholder: "example.com", wide: true }]} />
         </div>
       </Card>

@@ -110,17 +110,21 @@ export function Shell({ alerts, user, summary, initialPref, themeButton, childre
           </nav>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <CommandMenu />
-            <Link href="/billing/add-funds" title="Account and B2B balance"
-              className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line px-3 text-[13px] transition-colors hover:border-line-strong lg:flex">
+            <Link href="/billing/add-funds" title="Wallet and B2B balance — add funds"
+              className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line px-3 text-[13px] transition-colors hover:border-line-strong hover:bg-raise lg:flex">
               <Icon d={ICONS.wallet} className="size-4 text-mut" />
               <Taka value={summary.balance} className="font-semibold" />
-              <span aria-hidden className="h-4 w-px bg-line" />
-              <span className="text-mut">B2B <Taka value={summary.b2bBalance} className="font-semibold text-fg" /></span>
+              <span className="hidden items-center gap-2 2xl:flex">
+                <span aria-hidden className="h-4 w-px bg-line" />
+                <span className="text-mut">B2B <Taka value={summary.b2bBalance} className="font-semibold text-fg" /></span>
+              </span>
             </Link>
             <Link href="/security/2fa" title={summary.twoFactor ? "Two-factor is on" : "Two-factor is off"} aria-label={summary.twoFactor ? "Two-factor is on" : "Two-factor is off"}
               className={cx(iconButton, "max-sm:hidden", summary.twoFactor ? "text-ok" : "")}><Icon d={ICONS.shield} /></Link>
             <Notifications alerts={alerts} />
-            <Link href="/deploy" className={cx(button(), "max-sm:hidden")}>+ New server</Link>
+            {path !== "/deploy" && (
+              <Link href="/deploy" className={cx(button(), "max-sm:hidden")}><Icon d={ICONS.plus} className="size-4" /> New server</Link>
+            )}
             {themeButton}
             <button onClick={openProfile} aria-label="Open your profile"
               className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line pl-1 pr-1 transition-colors hover:border-line-strong xl:pr-3">

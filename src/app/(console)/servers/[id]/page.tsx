@@ -20,10 +20,10 @@ function Gauge({ label, note, value }: { label: string; note: string; value: num
           <circle cx="18" cy="18" r="15" className="fill-none stroke-raise" strokeWidth="3.5" />
           <circle cx="18" cy="18" r="15" pathLength={100} strokeDasharray={`${value} 100`} className="fill-none stroke-accent" strokeWidth="3.5" strokeLinecap="round" />
         </svg>
-        <span className="font-mono text-sm font-extrabold tabular-nums">{value}%</span>
+        <span className="font-mono text-sm font-semibold tabular-nums">{value}%</span>
       </div>
       <div className="min-w-0">
-        <p className="font-bold">{label}</p>
+        <p className="text-sm font-medium">{label}</p>
         <p className="text-xs text-mut">{note}</p>
       </div>
     </div>
@@ -59,30 +59,32 @@ export default async function Page({ params }: PageProps<"/servers/[id]">) {
         <Card className="xl:col-span-8">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold">CPU performance</h2>
+              <h2 className="text-base font-semibold">CPU performance</h2>
               <p className="mt-0.5 text-xs text-mut">Recent samples · latest {cpu}%</p>
             </div>
-            <span className="rounded-full bg-accent/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-accent">Live</span>
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-ok/10 px-2 py-0.5 text-xs font-medium text-ok">
+              <span aria-hidden className="size-1.5 rounded-full bg-current" />Live
+            </span>
           </div>
           <Sparkline values={service.cpu} className="h-44" />
         </Card>
         <Card className="space-y-6 xl:col-span-4">
-          <h2 className="text-lg font-bold">Resources</h2>
+          <h2 className="text-base font-semibold">Resources</h2>
           <Gauge label="Memory" note="of assigned RAM" value={service.ramUsed} />
           <Gauge label="Disk" note="of NVMe storage" value={service.diskUsed} />
         </Card>
         <Card className="xl:col-span-8">
-          <h2 className="mb-3 text-lg font-bold">Details</h2>
+          <h2 className="mb-3 text-base font-semibold">Details</h2>
           <dl className="rows text-sm sm:grid-cols-2">
             {info.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === "IP address" || k === "Service ID" ? "font-mono" : undefined}>{v}</dd></div>)}
           </dl>
         </Card>
         <Card className="xl:col-span-4">
-          <h2 className="mb-2 text-lg font-bold">Power controls</h2>
+          <h2 className="mb-2 text-base font-semibold">Power controls</h2>
           <p className="mb-5 text-sm text-mut">Start, reboot or stop this server. Changes apply instantly in demo mode.</p>
           <PowerControls service={service} />
-          <div className="mt-6 rounded-2xl bg-raise p-3.5 text-xs text-mut">
-            <p className="flex items-center gap-2 font-bold text-fg"><Icon d={ICONS.terminal} className="size-4 text-accent" /> SSH access</p>
+          <div className="mt-6 rounded-lg border border-line bg-raise p-3.5 text-xs text-mut">
+            <p className="flex items-center gap-2 text-sm font-medium text-fg"><Icon d={ICONS.terminal} className="size-4 text-accent" /> SSH access</p>
             <p className="mt-2 break-all font-mono text-[13px]">ssh root@{service.ip}</p>
           </div>
         </Card>
