@@ -62,6 +62,27 @@
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
 @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-3px); } 40%, 60% { transform: translateX(3px); } }
+@keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1.02); } }
+@keyframes kenburns-drift { from { transform: scale(1.12) translate3d(-1.25%, -1%, 0); } to { transform: scale(1.04) translate3d(1.25%, 1%, 0); } }
+@keyframes caption-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes slide-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Auth showcase slider: slow photo drift, caption entrance and the auto-advance bar.
+   The timer duration matches AUTH_SLIDE_MS in src/components/auth/slides.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-photo { transform: scale(1.02); }
+  [data-active="true"] .auth-photo { animation: kenburns 8s ease-out both; }
+  [data-active="true"]:nth-child(even) .auth-photo { animation-name: kenburns-drift; }
+  [data-running="false"] .auth-photo { animation-play-state: paused; }
+
+  .auth-caption > * { animation: caption-rise .6s cubic-bezier(.22, .75, .25, 1) backwards; }
+  .auth-caption > *:nth-child(2) { animation-delay: 80ms; }
+  .auth-caption > *:nth-child(3) { animation-delay: 160ms; }
+  .auth-caption > *:nth-child(4) { animation-delay: 240ms; }
+
+  .auth-timer { transform-origin: left; animation: slide-timer 6.5s linear forwards; }
+  [data-running="false"] .auth-timer { animation-play-state: paused; }
+}
 
 /* Smaller corner radii everywhere, and small text stays readable without scaling the layout. */
 @theme {

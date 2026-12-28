@@ -5,14 +5,14 @@ import { Logo } from "@/components/ui/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-dvh lg:grid lg:grid-cols-2">
+    <main className="min-h-dvh md:grid md:grid-cols-2">
       <AuthDeck />
-      <section className="flex min-h-dvh flex-col px-4 pb-8 sm:px-8 lg:px-12">
+      <section className="flex min-h-dvh flex-col px-4 pb-8 sm:px-6 md:px-8 xl:px-12">
         <div className="flex items-center justify-between gap-3 py-4">
-          <Link href="/login" className="lg:hidden" aria-label="MetroVPS sign in"><Logo className="w-36 sm:w-40" /></Link>
+          <Link href="/login" className="md:hidden" aria-label="MetroVPS sign in"><Logo className="w-36 sm:w-40" /></Link>
           <ThemeButton className="ml-auto" />
         </div>
-        <div className="mx-auto mt-2 w-full max-w-[26rem] lg:hidden"><AuthBanner /></div>
+        <div className="mx-auto mt-2 w-full max-w-[26rem] md:hidden"><AuthBanner /></div>
         <div className="flex flex-1 items-center justify-center py-8 sm:py-10">
           <div className="w-full max-w-[26rem] animate-rise">{children}</div>
         </div>

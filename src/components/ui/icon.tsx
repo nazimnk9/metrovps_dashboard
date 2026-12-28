@@ -40,6 +40,8 @@ export const ICONS = {
   download: "M12 4v10M8 10l4 4 4-4M5 19h14",
   chat: "M4 5h16v11H9l-5 4z",
   network: "M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3",
+  pause: "M9 5v14M15 5v14",
+  play: "M8 5l11 7-11 7z",
 } as const;
 
 export function Icon({ d, className = "size-5" }: { d: string; className?: string }) {
